@@ -1,0 +1,97 @@
+# Night Drive - Late Night Route Planner
+
+## Overview
+
+Night Drive is a React-based web application that creates immersive late-night driving experiences by generating AI-powered scenic routes with integrated music playback and storytelling features. The app combines real-time geolocation tracking, map visualization using Mapbox, and OpenAI-powered route generation to deliver three distinct driving modes: Classic (scenic route interpretation), BPM (music-tempo-matched routing), and Quest (narrative-driven exploration with local lore).
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework & Build System**
+- React 18 with TypeScript for type-safe component development
+- Vite as the build tool and development server with hot module replacement
+- Wouter for lightweight client-side routing
+- TanStack Query (React Query) for server state management and data fetching
+
+**UI Component System**
+- shadcn/ui component library built on Radix UI primitives
+- Tailwind CSS for utility-first styling with custom design tokens
+- Dark-mode-first theme system with custom CSS variables for colors
+- Responsive design with mobile-first breakpoints
+
+**Design Rationale**: The combination of shadcn/ui and Radix provides accessible, customizable components while maintaining a consistent automotive-inspired dark theme optimized for nighttime driving visibility.
+
+### Backend Architecture
+
+**Server Framework**
+- Express.js server with TypeScript
+- Custom middleware for request logging and JSON response capture
+- Session-based architecture (connect-pg-simple for session storage)
+
+**API Structure**
+- RESTful endpoints organized by feature domain:
+  - `/api/settings` - User preferences management
+  - `/api/routes` - Saved route CRUD operations
+  - `/api/music/now-playing` - Real-time music integration
+  - `/api/generate-route` - AI-powered route generation
+
+**Data Layer**
+- In-memory storage implementation (MemStorage) with interface-based design
+- Prepared for PostgreSQL migration via Drizzle ORM schema definitions
+- Database schema includes routes, settings, and user preferences tables
+
+**Design Rationale**: The interface-based storage pattern allows swapping from in-memory to PostgreSQL without API changes. Express was chosen for its simplicity and middleware ecosystem compatibility.
+
+### Data Storage
+
+**Current Implementation**
+- In-memory Map-based storage for development
+- UUID-based primary keys for all entities
+- JSONB fields for flexible route data and music context storage
+
+**Database Schema Design** (prepared for PostgreSQL via Drizzle):
+- `routes` table: Stores saved drives with GeoJSON route data, AI interpretations, quest narratives, and music context
+- `settings` table: User preferences including voice navigation, music service selection, units, and map style
+
+**Design Rationale**: JSONB fields enable storing complex route geometries and music metadata without rigid schema constraints, essential for AI-generated content and third-party API responses.
+
+### External Dependencies
+
+**Mapping & Geolocation**
+- Mapbox GL JS v3.0.1 for interactive map rendering
+- Browser Geolocation API for real-time position and speed tracking
+- Mapbox Geocoding API for reverse geocoding (street name display)
+- Custom map styles: dark, satellite, and minimal themes
+
+**AI & Route Generation**
+- OpenAI API (GPT-5 model) for:
+  - Natural language route description interpretation
+  - Quest mode story generation with local history/legends
+  - Route preference analysis (road types, scenery, characteristics)
+
+**Music Integration**
+- Spotify Web API SDK (@spotify/web-api-ts-sdk v1.2.0)
+- Replit Connectors for OAuth authentication and token management
+- Real-time "now playing" track information with BPM analysis
+- Support architecture for Apple Music (prepared but not implemented)
+
+**Design Rationale**: 
+- Mapbox provides superior nighttime map styling and performance compared to alternatives
+- OpenAI GPT-5 enables natural language understanding for scenic descriptions and creative storytelling
+- Replit Connectors simplify OAuth flows for music services without managing client secrets
+
+**External Service Integration Pattern**
+- Uncachable client pattern for Spotify (fresh tokens on each request)
+- Environment-based configuration for API keys and database URLs
+- Connector-based authentication using Replit's identity tokens
+
+**Font Services**
+- Google Fonts CDN:
+  - Inter (primary UI font)
+  - Space Grotesk (quest mode/display)
+  - JetBrains Mono (stats/speed display)
