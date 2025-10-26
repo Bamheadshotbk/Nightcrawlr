@@ -1,37 +1,76 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type Route, type InsertRoute, type Settings, type InsertSettings } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  // Routes
+  getRoute(id: string): Promise<Route | undefined>;
+  getAllRoutes(): Promise<Route[]>;
+  createRoute(route: InsertRoute): Promise<Route>;
+  deleteRoute(id: string): Promise<void>;
+  
+  // Settings
+  getSettings(): Promise<Settings>;
+  updateSettings(updates: Partial<Settings>): Promise<Settings>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private routes: Map<string, Route>;
+  private settings: Settings;
 
   constructor() {
-    this.users = new Map();
+    this.routes = new Map();
+    // Initialize with default settings
+    this.settings = {
+      id: randomUUID(),
+      voiceNavigationEnabled: true,
+      musicService: 'spotify',
+      units: 'mph',
+      mapStyle: 'dark',
+    };
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getRoute(id: string): Promise<Route | undefined> {
+    return this.routes.get(id);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
+  async getAllRoutes(): Promise<Route[]> {
+    return Array.from(this.routes.values()).sort((a, b) => 
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createRoute(insertRoute: InsertRoute): Promise<Route> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const route: Route = {
+      id,
+      name: insertRoute.name,
+      mode: insertRoute.mode,
+      routeType: insertRoute.routeType,
+      duration: insertRoute.duration,
+      description: insertRoute.description ?? null,
+      aiInterpretation: insertRoute.aiInterpretation ?? null,
+      routeData: insertRoute.routeData,
+      distance: insertRoute.distance ?? null,
+      questStory: insertRoute.questStory ?? null,
+      musicContext: insertRoute.musicContext ?? null,
+      startLocation: insertRoute.startLocation,
+      createdAt: new Date().toISOString(),
+    };
+    this.routes.set(id, route);
+    return route;
+  }
+
+  async deleteRoute(id: string): Promise<void> {
+    this.routes.delete(id);
+  }
+
+  async getSettings(): Promise<Settings> {
+    return this.settings;
+  }
+
+  async updateSettings(updates: Partial<Settings>): Promise<Settings> {
+    this.settings = { ...this.settings, ...updates };
+    return this.settings;
   }
 }
 
