@@ -399,13 +399,29 @@
   }
 
   /* Mapbox navigation controls positioning - moved down from top bar */
-  .mapboxgl-ctrl-top-right {
+  .mapboxgl-ctrl-top-right,
+  .mapboxgl-ctrl-top-right .mapboxgl-ctrl {
     top: 140px !important;
-    z-index: 25 !important;
+    z-index: 80 !important;
   }
 
-  .mapboxgl-ctrl-top-left {
+  .mapboxgl-ctrl-top-left,
+  .mapboxgl-ctrl-top-left .mapboxgl-ctrl {
     top: 140px !important;
-    z-index: 25 !important;
+    z-index: 80 !important;
+  }
+  
+  /* Additional specificity for the control group container */
+  .mapboxgl-ctrl-group {
+    margin-top: 0 !important;
+  }
+  
+  /* Ensure map controls are visible on mobile */
+  @media (max-width: 768px) {
+    .mapboxgl-ctrl-top-right,
+    .mapboxgl-ctrl-top-right .mapboxgl-ctrl {
+      top: 100px !important;
+      right: 10px !important;
+    }
   }
 }

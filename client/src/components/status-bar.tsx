@@ -26,7 +26,7 @@ export function StatusBar({ speed, street, distance, voiceEnabled, onOpenSetting
     <div 
       role="button"
       tabIndex={0}
-      className="fixed top-0 left-0 right-0 z-30 h-20 backdrop-blur-xl bg-background/80 border-b border-border/50 shadow-lg cursor-pointer hover-elevate active-elevate-2"
+      className="fixed top-0 left-0 right-0 z-[90] h-20 backdrop-blur-xl bg-background/80 border-b border-border/50 shadow-lg cursor-pointer hover-elevate active-elevate-2"
       onClick={onOpenSettings}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
