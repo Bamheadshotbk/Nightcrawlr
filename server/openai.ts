@@ -134,41 +134,53 @@ export async function generateRouteWithAI(
         steps = data.routes[0].legs.flatMap((leg: any) => leg.steps || []);
       }
     } else {
-      // Loop route: Calculate a destination point based on desired duration
-      // Average speed: 60 mph (96.56 km/h) for driving
-      // For a loop, we want half the distance to go out, half to come back
+      // Loop route: Create a proper circular loop with multiple waypoints
+      // to avoid doubling back on the same roads
       const avgSpeedKmh = 96.56; // 60 mph in km/h
-      const targetTotalDistanceMeters = (avgSpeedKmh * 1000 * duration) / 60; // Total distance for entire loop
-      const targetDistanceKm = targetTotalDistanceMeters / 1000 / 2; // Half distance for outbound leg
+      const targetTotalDistanceMeters = (avgSpeedKmh * 1000 * duration) / 60;
+      const targetDistanceKm = targetTotalDistanceMeters / 1000;
       
-      // Try to generate a route that matches the target distance
-      // We may need to overshoot the radius to account for road network efficiency
+      // Calculate radius for a roughly circular route
+      // Circumference = 2πr, so r = circumference / 2π
+      const radiusKm = targetDistanceKm / (2 * Math.PI);
+      
       let bestRoute: any = null;
       let bestDistance = 0;
       
-      // Pick a random direction and keep it consistent across attempts
-      const angle = Math.random() * 2 * Math.PI;
-      const kmPerDegree = 111; // Approximate km per degree latitude
+      // Pick a random starting angle
+      const startAngle = Math.random() * 2 * Math.PI;
+      const kmPerDegree = 111;
       
-      // Try multipliers that progressively overshoot to find the sweet spot
-      // Road networks are typically 1.2-1.6x less efficient than straight-line distance
-      const multipliers = [1.2, 1.4, 1.6, 1.8, 2.0];
+      const multipliers = [0.8, 1.0, 1.2, 1.4, 1.6];
       
       for (let attempt = 0; attempt < multipliers.length; attempt++) {
         const multiplier = multipliers[attempt];
-        const adjustedDistanceKm = targetDistanceKm * multiplier;
+        const adjustedRadiusKm = radiusKm * multiplier;
         
-        // Generate a destination point at the adjusted distance in the same direction
-        const latOffset = (adjustedDistanceKm / kmPerDegree) * Math.cos(angle);
-        const lngOffset = (adjustedDistanceKm / (kmPerDegree * Math.cos(startLocation.lat * Math.PI / 180))) * Math.sin(angle);
+        // Generate 3 waypoints around a circle to create a proper loop
+        // This prevents doubling back on the same roads
+        const waypoints = [];
+        const numWaypoints = 3;
         
-        const midPoint = {
-          lat: startLocation.lat + latOffset,
-          lng: startLocation.lng + lngOffset,
-        };
+        for (let i = 0; i < numWaypoints; i++) {
+          const angle = startAngle + (i * 2 * Math.PI / numWaypoints);
+          const latOffset = (adjustedRadiusKm / kmPerDegree) * Math.cos(angle);
+          const lngOffset = (adjustedRadiusKm / (kmPerDegree * Math.cos(startLocation.lat * Math.PI / 180))) * Math.sin(angle);
+          
+          waypoints.push({
+            lat: startLocation.lat + latOffset,
+            lng: startLocation.lng + lngOffset,
+          });
+        }
         
-        // Get route from start to midpoint and back with turn-by-turn navigation
-        const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${startLocation.lng},${startLocation.lat};${midPoint.lng},${midPoint.lat};${startLocation.lng},${startLocation.lat}?geometries=geojson&overview=full&steps=true&banner_instructions=true&voice_instructions=true&access_token=${accessToken}`;
+        // Build URL with all waypoints: start -> wp1 -> wp2 -> wp3 -> start
+        const coordinates_str = [
+          `${startLocation.lng},${startLocation.lat}`,
+          ...waypoints.map(wp => `${wp.lng},${wp.lat}`),
+          `${startLocation.lng},${startLocation.lat}`
+        ].join(';');
+        
+        const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${coordinates_str}?geometries=geojson&overview=full&steps=true&banner_instructions=true&voice_instructions=true&access_token=${accessToken}`;
         
         const response = await fetch(url);
         const data = await response.json();
@@ -176,14 +188,12 @@ export async function generateRouteWithAI(
         if (data.routes && data.routes.length > 0) {
           const routeDistance = data.routes[0].distance;
           
-          // Keep this route if it's better than what we have
           if (!bestRoute || Math.abs(routeDistance - targetTotalDistanceMeters) < Math.abs(bestDistance - targetTotalDistanceMeters)) {
             bestRoute = data.routes[0];
             bestDistance = routeDistance;
           }
           
-          // If we're within 10% of target, accept it
-          const tolerance = 0.10;
+          const tolerance = 0.15; // Slightly more tolerant for loop routes
           if (routeDistance >= targetTotalDistanceMeters * (1 - tolerance) && 
               routeDistance <= targetTotalDistanceMeters * (1 + tolerance)) {
             coordinates = bestRoute.geometry.coordinates;

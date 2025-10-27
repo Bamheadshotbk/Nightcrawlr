@@ -110,6 +110,15 @@ export function NavigationPanel({
   const navigationSteps = (route.routeData as any)?.navigationSteps || [];
   const estimatedDuration = (route.routeData as any)?.estimatedDuration || route.duration * 60;
   
+  // Debug logging
+  console.log('NavigationPanel - Route data:', {
+    hasRouteData: !!route.routeData,
+    hasNavigationSteps: navigationSteps.length > 0,
+    stepsCount: navigationSteps.length,
+    estimatedDuration,
+    routeDataKeys: route.routeData ? Object.keys(route.routeData) : [],
+  });
+  
   // Update current step based on position
   useEffect(() => {
     if (currentPosition && navigationSteps.length > 0) {
