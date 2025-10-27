@@ -163,16 +163,18 @@ export default function Home() {
         }}
       />
 
-      <button
-        onClick={() => setSheetOpen(!sheetOpen)}
-        className="fixed bottom-6 right-6 z-50 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-xl hover-elevate active-elevate-2 flex items-center justify-center transition-transform"
-        data-testid="button-toggle-sheet"
-        aria-label="Toggle control panel"
-      >
-        <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-        </svg>
-      </button>
+      {!sheetOpen && (
+        <button
+          onClick={() => setSheetOpen(!sheetOpen)}
+          className="fixed bottom-6 right-6 z-50 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-2xl hover-elevate active-elevate-2 flex items-center justify-center transition-all ring-4 ring-primary/20"
+          data-testid="button-toggle-sheet"
+          aria-label="Open control panel"
+        >
+          <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }
