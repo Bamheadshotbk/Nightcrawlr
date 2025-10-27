@@ -30,9 +30,21 @@ export async function interpretRouteDescription(description: string, location: {
 
     const result = JSON.parse(response.choices[0].message.content || '{}');
     return result;
-  } catch (error) {
-    console.error('OpenAI interpretation error:', error);
-    throw new Error('Failed to interpret route description');
+  } catch (error: any) {
+    console.error('OpenAI interpretation error:', error?.message || error);
+    
+    // Fallback interpretation based on keywords in description
+    const lowercaseDesc = description.toLowerCase();
+    return {
+      interpretation: `Scenic ${description}`,
+      roadTypes: lowercaseDesc.includes('highway') ? ['highway'] : ['backroads', 'scenic'],
+      sceneryPreferences: [
+        lowercaseDesc.includes('ocean') || lowercaseDesc.includes('coastal') ? 'ocean views' : null,
+        lowercaseDesc.includes('mountain') ? 'mountain vistas' : null,
+        lowercaseDesc.includes('forest') ? 'forests' : null,
+      ].filter(Boolean),
+      characteristics: ['winding', 'scenic'],
+    };
   }
 }
 
@@ -68,9 +80,22 @@ Respond with JSON in this format:
 
     const result = JSON.parse(response.choices[0].message.content || '{}');
     return JSON.stringify(result); // Return as string for storage
-  } catch (error) {
-    console.error('OpenAI quest generation error:', error);
-    throw new Error('Failed to generate quest story');
+  } catch (error: any) {
+    console.error('OpenAI quest generation error:', error?.message || error);
+    
+    // Fallback quest story
+    const fallbackStory = {
+      title: "The Midnight Explorer",
+      chapter: "Chapter 1 - The Journey Begins",
+      narrative: `As the city lights fade behind you, the road ahead beckons with mystery and possibility. The night air is cool and crisp, carrying whispers of stories untold. Your ${duration}-minute journey starts here, where ordinary streets transform into paths of adventure under the cover of darkness.`,
+      localLore: "Local legends speak of travelers who found unexpected wonders on late night drives, discovering hidden gems that only reveal themselves to those willing to explore.",
+      choices: [
+        {direction: "Continue straight", consequence: "Follow the main route through scenic overlooks"},
+        {direction: "Take the scenic detour", consequence: "Discover hidden paths and unexpected views"}
+      ]
+    };
+    
+    return JSON.stringify(fallbackStory);
   }
 }
 
