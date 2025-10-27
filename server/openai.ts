@@ -105,12 +105,23 @@ export async function generateRouteWithAI(
   mode: string,
   bpm?: number,
   endLocation?: { lat: number; lng: number },
-  duration: number = 60 // default to 60 minutes
+  duration: number = 60, // default to 60 minutes
+  roadPreference: string = 'balanced' // 'highways', 'balanced', 'backroads'
 ) {
   const interpretation = await interpretRouteDescription(description, startLocation);
   
   // Use Mapbox Directions API to generate real driving routes
   const accessToken = process.env.VITE_MAPBOX_TOKEN || '';
+  
+  // Build exclude parameter based on road preference
+  let excludeParam = '';
+  if (roadPreference === 'backroads') {
+    excludeParam = '&exclude=motorway'; // Avoid highways for scenic backroads
+  } else if (roadPreference === 'highways') {
+    // No exclusions - prefer faster routes
+    excludeParam = '';
+  }
+  // 'balanced' uses default routing
   
   let coordinates: number[][] = [];
   let distance = 0;
@@ -121,7 +132,7 @@ export async function generateRouteWithAI(
     if (endLocation) {
       // Point-to-point route: just go from start to end
       // Include steps for turn-by-turn navigation and banner_instructions for better UI
-      const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${startLocation.lng},${startLocation.lat};${endLocation.lng},${endLocation.lat}?geometries=geojson&overview=full&steps=true&banner_instructions=true&voice_instructions=true&access_token=${accessToken}`;
+      const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${startLocation.lng},${startLocation.lat};${endLocation.lng},${endLocation.lat}?geometries=geojson&overview=full&steps=true&banner_instructions=true&voice_instructions=true${excludeParam}&access_token=${accessToken}`;
       
       const response = await fetch(url);
       const data = await response.json();
@@ -157,10 +168,10 @@ export async function generateRouteWithAI(
         const multiplier = multipliers[attempt];
         const adjustedRadiusKm = radiusKm * multiplier;
         
-        // Generate 3 waypoints around a circle to create a proper loop
-        // This prevents doubling back on the same roads
+        // Generate 4 waypoints around a circle to create a proper loop
+        // More waypoints = better chance of avoiding the same roads
         const waypoints = [];
-        const numWaypoints = 3;
+        const numWaypoints = 4;
         
         for (let i = 0; i < numWaypoints; i++) {
           const angle = startAngle + (i * 2 * Math.PI / numWaypoints);
@@ -173,14 +184,14 @@ export async function generateRouteWithAI(
           });
         }
         
-        // Build URL with all waypoints: start -> wp1 -> wp2 -> wp3 -> start
+        // Build URL with all waypoints: start -> wp1 -> wp2 -> wp3 -> wp4 -> start
         const coordinates_str = [
           `${startLocation.lng},${startLocation.lat}`,
           ...waypoints.map(wp => `${wp.lng},${wp.lat}`),
           `${startLocation.lng},${startLocation.lat}`
         ].join(';');
         
-        const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${coordinates_str}?geometries=geojson&overview=full&steps=true&banner_instructions=true&voice_instructions=true&access_token=${accessToken}`;
+        const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${coordinates_str}?geometries=geojson&overview=full&steps=true&banner_instructions=true&voice_instructions=true${excludeParam}&access_token=${accessToken}`;
         
         const response = await fetch(url);
         const data = await response.json();

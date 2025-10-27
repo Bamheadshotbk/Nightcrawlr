@@ -34,6 +34,7 @@ export const settings = pgTable("settings", {
   musicService: text("music_service").notNull().default('spotify'), // 'spotify', 'apple-music', 'none'
   units: text("units").notNull().default('mph'), // 'mph', 'kph'
   mapStyle: text("map_style").notNull().default('dark'), // 'dark', 'satellite', 'minimal'
+  roadPreference: text("road_preference").notNull().default('balanced'), // 'highways', 'balanced', 'backroads'
 });
 
 export const insertSettingsSchema = createInsertSchema(settings).omit({

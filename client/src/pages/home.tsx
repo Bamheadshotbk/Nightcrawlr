@@ -142,9 +142,11 @@ export default function Home() {
         onOpenSettings={() => setSheetOpen(true)}
       />
 
-      <div className="fixed bottom-6 left-6 z-20">
-        <MusicWidget />
-      </div>
+      {!activeRoute && (
+        <div className="fixed bottom-6 left-6 z-20">
+          <MusicWidget />
+        </div>
+      )}
 
       {questActive && activeRoute?.questStory && (
         <QuestOverlay

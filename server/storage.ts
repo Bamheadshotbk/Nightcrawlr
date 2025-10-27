@@ -26,6 +26,7 @@ export class MemStorage implements IStorage {
       musicService: 'spotify',
       units: 'mph',
       mapStyle: 'dark',
+      roadPreference: 'balanced',
     };
   }
 

@@ -1,12 +1,13 @@
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 import { SiSpotify, SiApplemusic } from "react-icons/si";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Zap, TreePine } from "lucide-react";
 import type { Settings } from "@shared/schema";
 
 export function SettingsPanel() {
@@ -167,6 +168,55 @@ export function SettingsPanel() {
               ))}
             </div>
           </RadioGroup>
+        </div>
+
+        {/* Road Preference */}
+        <div className="space-y-3">
+          <div>
+            <Label className="text-base font-medium">Road Preference</Label>
+            <p className="text-xs text-muted-foreground mt-1">
+              Choose between highways and scenic backroads
+            </p>
+          </div>
+          <div className="p-4 rounded-lg border bg-card space-y-4">
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-2">
+                <Zap className="h-4 w-4" />
+                <span className="font-medium">Highways</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <TreePine className="h-4 w-4" />
+                <span className="font-medium">Backroads</span>
+              </div>
+            </div>
+            <RadioGroup
+              value={settings.roadPreference || 'balanced'}
+              onValueChange={(value) =>
+                updateSettingsMutation.mutate({ roadPreference: value as any })
+              }
+            >
+              <div className="grid grid-cols-3 gap-2">
+                <div className="flex flex-col items-center space-y-2 p-3 rounded-lg border bg-background/50 hover-elevate">
+                  <RadioGroupItem value="highways" id="highways" data-testid="radio-highways" />
+                  <Label htmlFor="highways" className="cursor-pointer text-xs font-medium text-center">
+                    Faster
+                  </Label>
+                </div>
+                <div className="flex flex-col items-center space-y-2 p-3 rounded-lg border bg-background/50 hover-elevate">
+                  <RadioGroupItem value="balanced" id="balanced" data-testid="radio-balanced" />
+                  <Label htmlFor="balanced" className="cursor-pointer text-xs font-medium text-center">
+                    Balanced
+                  </Label>
+                </div>
+                <div className="flex flex-col items-center space-y-2 p-3 rounded-lg border bg-background/50 hover-elevate">
+                  <RadioGroupItem value="backroads" id="backroads" data-testid="radio-backroads" />
+                  <Label htmlFor="backroads" className="cursor-pointer text-xs font-medium text-center">
+                    Scenic
+                  </Label>
+                </div>
+              </div>
+            </RadioGroup>
+          </div>
         </div>
 
         {/* Emergency Pull Over */}
