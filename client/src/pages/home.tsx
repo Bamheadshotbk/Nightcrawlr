@@ -14,6 +14,7 @@ export default function Home() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [activeRoute, setActiveRoute] = useState<Route | null>(null);
   const [locationPermissionDenied, setLocationPermissionDenied] = useState(false);
+  const [locationRequested, setLocationRequested] = useState(false);
   const watchIdRef = useRef<number | null>(null);
 
   const { data: settings } = useQuery<Settings>({
@@ -24,6 +25,7 @@ export default function Home() {
 
   const requestLocation = () => {
     if ("geolocation" in navigator) {
+      setLocationRequested(true);
       watchIdRef.current = navigator.geolocation.watchPosition(
         (position) => {
           setLocation({
@@ -31,6 +33,7 @@ export default function Home() {
             lng: position.coords.longitude,
           });
           setLocationPermissionDenied(false);
+          setLocationRequested(false);
           
           if (position.coords.speed !== null) {
             const speedMph = position.coords.speed * 2.237;
@@ -39,6 +42,7 @@ export default function Home() {
         },
         (error) => {
           console.error("Geolocation error:", error);
+          setLocationRequested(false);
           if (error.code === error.PERMISSION_DENIED) {
             setLocationPermissionDenied(true);
           }
@@ -52,9 +56,6 @@ export default function Home() {
   };
 
   useEffect(() => {
-    // Automatically request location on mount
-    requestLocation();
-
     return () => {
       if (watchIdRef.current !== null) {
         navigator.geolocation.clearWatch(watchIdRef.current);
@@ -71,31 +72,51 @@ export default function Home() {
       />
 
       {/* Location Permission Prompt */}
-      {!location && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-          <div className="max-w-md p-8 rounded-2xl bg-card border shadow-2xl text-center space-y-4">
-            <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
-              <svg className="w-8 h-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+      {!location && !locationRequested && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/95 backdrop-blur-sm">
+          <div className="max-w-md p-8 rounded-2xl bg-card border shadow-2xl text-center space-y-6">
+            <div className="w-20 h-20 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+              <svg className="w-10 h-10 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
               </svg>
             </div>
-            <h2 className="text-2xl font-display font-bold">Enable Location Access</h2>
-            <p className="text-muted-foreground">
+            <div>
+              <h1 className="text-3xl font-display font-bold mb-2">Night Drive</h1>
+              <p className="text-muted-foreground">
+                Your AI-powered late night route planner
+              </p>
+            </div>
+            <p className="text-sm text-muted-foreground">
               {locationPermissionDenied 
-                ? "Location access was denied. Please enable it in your browser settings to use Night Drive."
-                : "Night Drive needs your location to generate routes and track your journey. Please allow location access when prompted by your browser."
+                ? "Location access was denied. Please enable it in your browser settings or click below to try again."
+                : "Click the button below to enable location access. Your browser will ask for permission to share your location."
               }
             </p>
-            {locationPermissionDenied && (
-              <button
-                onClick={requestLocation}
-                className="w-full py-3 px-6 rounded-lg bg-primary text-primary-foreground font-semibold hover-elevate active-elevate-2"
-                data-testid="button-request-location"
-              >
-                Try Again
-              </button>
-            )}
+            <button
+              onClick={requestLocation}
+              className="w-full py-4 px-6 rounded-lg bg-primary text-primary-foreground font-semibold text-lg hover-elevate active-elevate-2"
+              data-testid="button-enable-location"
+            >
+              {locationPermissionDenied ? "Try Again" : "Enable Location & Start"}
+            </button>
+          </div>
+        </div>
+      )}
+      
+      {/* Loading state while waiting for permission */}
+      {!location && locationRequested && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/95 backdrop-blur-sm">
+          <div className="max-w-md p-8 rounded-2xl bg-card border shadow-2xl text-center space-y-4">
+            <div className="w-16 h-16 mx-auto">
+              <svg className="animate-spin h-16 w-16 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </div>
+            <h2 className="text-xl font-semibold">Waiting for permission...</h2>
+            <p className="text-sm text-muted-foreground">
+              Please check your browser's address bar and allow location access when prompted.
+            </p>
           </div>
         </div>
       )}
