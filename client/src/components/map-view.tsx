@@ -16,7 +16,7 @@ export function MapView({ location, onStreetChange, routeData }: MapViewProps) {
     // Initialize Mapbox map
     if (typeof window !== 'undefined' && (window as any).mapboxgl) {
       const mapboxgl = (window as any).mapboxgl;
-      mapboxgl.accessToken = 'pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw';
+      mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN || '';
 
       mapRef.current = new mapboxgl.Map({
         container: mapContainerRef.current,
@@ -38,8 +38,9 @@ export function MapView({ location, onStreetChange, routeData }: MapViewProps) {
       });
 
       // Reverse geocode to get street name
+      const token = import.meta.env.VITE_MAPBOX_TOKEN || '';
       fetch(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${location.lng},${location.lat}.json?access_token=pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw`
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${location.lng},${location.lat}.json?access_token=${token}`
       )
         .then((res) => res.json())
         .then((data) => {

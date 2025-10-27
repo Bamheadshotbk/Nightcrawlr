@@ -100,6 +100,7 @@ export default function Home() {
         </div>
       )}
 
+      {/* Top Status Bar */}
       <StatusBar
         speed={speed}
         street={currentStreet}
@@ -107,8 +108,12 @@ export default function Home() {
         voiceEnabled={settings?.voiceNavigationEnabled ?? true}
       />
 
-      <MusicWidget />
+      {/* Music Widget - Bottom Left */}
+      <div className="fixed bottom-6 left-6 z-30">
+        <MusicWidget />
+      </div>
 
+      {/* Quest Overlay - Full Screen */}
       {questActive && activeRoute?.questStory && (
         <QuestOverlay
           questStory={activeRoute.questStory}
@@ -116,6 +121,7 @@ export default function Home() {
         />
       )}
 
+      {/* Control Sheet - Bottom Drawer */}
       <ControlSheet
         location={location}
         isOpen={sheetOpen}
@@ -127,9 +133,10 @@ export default function Home() {
         }}
       />
 
+      {/* Toggle Button - Bottom Right */}
       <button
         onClick={() => setSheetOpen(!sheetOpen)}
-        className="fixed bottom-6 right-6 z-40 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-xl hover-elevate active-elevate-2 flex items-center justify-center"
+        className="fixed bottom-6 right-6 z-40 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-xl hover-elevate active-elevate-2 flex items-center justify-center transition-transform"
         data-testid="button-toggle-sheet"
         aria-label="Toggle control panel"
       >
