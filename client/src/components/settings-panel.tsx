@@ -175,48 +175,32 @@ export function SettingsPanel() {
           <div>
             <Label className="text-base font-medium">Road Preference</Label>
             <p className="text-xs text-muted-foreground mt-1">
-              Choose between highways and scenic backroads
+              Choose between main roads or scenic backroads
             </p>
           </div>
-          <div className="p-4 rounded-lg border bg-card space-y-4">
-            <div className="flex items-center justify-between text-sm">
-              <div className="flex items-center gap-2">
-                <Zap className="h-4 w-4" />
-                <span className="font-medium">Highways</span>
+          <RadioGroup
+            value={settings.roadPreference || 'balanced'}
+            onValueChange={(value) =>
+              updateSettingsMutation.mutate({ roadPreference: value as any })
+            }
+          >
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex items-center space-x-3 p-4 rounded-lg border bg-card hover-elevate">
+                <RadioGroupItem value="balanced" id="balanced" data-testid="radio-balanced" />
+                <Label htmlFor="balanced" className="cursor-pointer flex-1">
+                  <div className="font-medium">Main Roads</div>
+                  <div className="text-xs text-muted-foreground">Fastest route using highways when efficient</div>
+                </Label>
               </div>
-              <div className="flex items-center gap-2">
-                <TreePine className="h-4 w-4" />
-                <span className="font-medium">Backroads</span>
+              <div className="flex items-center space-x-3 p-4 rounded-lg border bg-card hover-elevate">
+                <RadioGroupItem value="backroads" id="backroads" data-testid="radio-backroads" />
+                <Label htmlFor="backroads" className="cursor-pointer flex-1">
+                  <div className="font-medium">Scenic Backroads</div>
+                  <div className="text-xs text-muted-foreground">Avoid highways for a more relaxed drive</div>
+                </Label>
               </div>
             </div>
-            <RadioGroup
-              value={settings.roadPreference || 'balanced'}
-              onValueChange={(value) =>
-                updateSettingsMutation.mutate({ roadPreference: value as any })
-              }
-            >
-              <div className="grid grid-cols-3 gap-2">
-                <div className="flex flex-col items-center space-y-2 p-3 rounded-lg border bg-background/50 hover-elevate">
-                  <RadioGroupItem value="highways" id="highways" data-testid="radio-highways" />
-                  <Label htmlFor="highways" className="cursor-pointer text-xs font-medium text-center">
-                    Faster
-                  </Label>
-                </div>
-                <div className="flex flex-col items-center space-y-2 p-3 rounded-lg border bg-background/50 hover-elevate">
-                  <RadioGroupItem value="balanced" id="balanced" data-testid="radio-balanced" />
-                  <Label htmlFor="balanced" className="cursor-pointer text-xs font-medium text-center">
-                    Balanced
-                  </Label>
-                </div>
-                <div className="flex flex-col items-center space-y-2 p-3 rounded-lg border bg-background/50 hover-elevate">
-                  <RadioGroupItem value="backroads" id="backroads" data-testid="radio-backroads" />
-                  <Label htmlFor="backroads" className="cursor-pointer text-xs font-medium text-center">
-                    Scenic
-                  </Label>
-                </div>
-              </div>
-            </RadioGroup>
-          </div>
+          </RadioGroup>
         </div>
 
         {/* Emergency Pull Over */}

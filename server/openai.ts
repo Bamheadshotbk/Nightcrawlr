@@ -114,14 +114,12 @@ export async function generateRouteWithAI(
   const accessToken = process.env.VITE_MAPBOX_TOKEN || '';
   
   // Build exclude parameter based on road preference
+  // Note: Mapbox routing defaults to fastest routes (highways preferred when faster)
   let excludeParam = '';
   if (roadPreference === 'backroads') {
     excludeParam = '&exclude=motorway'; // Avoid highways for scenic backroads
-  } else if (roadPreference === 'highways') {
-    // No exclusions - prefer faster routes
-    excludeParam = '';
   }
-  // 'balanced' uses default routing
+  // 'balanced' and other preferences use default Mapbox routing (fastest route)
   
   let coordinates: number[][] = [];
   let distance = 0;

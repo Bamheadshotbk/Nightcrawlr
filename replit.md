@@ -6,6 +6,24 @@ Nightcrawlr is a React-based web application that creates immersive late-night d
 
 ## Recent Changes (October 27, 2025)
 
+**Road Preference Feature**
+- Added roadPreference setting with two options: 'balanced' (main roads, default) and 'backroads' (scenic routes avoiding motorways)
+- New UI control in Settings panel with two radio buttons: Main Roads and Scenic Backroads
+- Backend integration with Mapbox Directions API:
+  - Main Roads: Default Mapbox routing (fastest route, uses highways when efficient)
+  - Scenic Backroads: Uses exclude=motorway parameter to avoid highways for a more relaxed drive
+- Applied to all route generation modes (Classic, BPM, Quest) and both loop and point-to-point routes
+
+**Navigation Panel & Music Widget Integration**
+- MusicWidget now automatically hides when a route is active (conditionally rendered based on activeRoute state)
+- Music display integrated into NavigationPanel showing current track info during navigation
+- Fixed UI conflict where both widgets were showing simultaneously
+
+**Loop Route Improvements**
+- Upgraded from 3 to 4 evenly-spaced waypoints around circular path to reduce route doubling back
+- Waypoints placed at 0°, 90°, 180°, 270° angles for better route distribution
+- Applied road preference (exclude motorway) to loop route generation for more scenic options
+
 **Turn-by-Turn Navigation Enhancement**
 - Implemented Mapbox Directions API with turn-by-turn navigation (`steps=true`, `banner_instructions=true`, `voice_instructions=true`)
 - New NavigationPanel component replaces ActiveRouteControls with comprehensive navigation UI
