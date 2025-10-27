@@ -401,13 +401,13 @@
   /* Mapbox navigation controls positioning - moved down from top bar */
   .mapboxgl-ctrl-top-right,
   .mapboxgl-ctrl-top-right .mapboxgl-ctrl {
-    top: 140px !important;
+    top: 180px !important;
     z-index: 80 !important;
   }
 
   .mapboxgl-ctrl-top-left,
   .mapboxgl-ctrl-top-left .mapboxgl-ctrl {
-    top: 140px !important;
+    top: 180px !important;
     z-index: 80 !important;
   }
   
@@ -420,8 +420,13 @@
   @media (max-width: 768px) {
     .mapboxgl-ctrl-top-right,
     .mapboxgl-ctrl-top-right .mapboxgl-ctrl {
-      top: 100px !important;
+      top: 120px !important;
       right: 10px !important;
     }
+  }
+  
+  /* Ensure location marker doesn't show through panels */
+  .location-marker {
+    z-index: 10 !important;
   }
 }

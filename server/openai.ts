@@ -104,54 +104,143 @@ export async function generateRouteWithAI(
   startLocation: { lat: number; lng: number },
   mode: string,
   bpm?: number,
-  endLocation?: { lat: number; lng: number }
+  endLocation?: { lat: number; lng: number },
+  duration: number = 60 // default to 60 minutes
 ) {
-  // This would integrate with a routing service in production
-  // For MVP, we'll create a mock route based on AI interpretation
-  
   const interpretation = await interpretRouteDescription(description, startLocation);
   
-  // Generate route based on whether we have an end location
-  let coordinates;
-  let distance;
+  // Use Mapbox Directions API to generate real driving routes
+  const accessToken = process.env.VITE_MAPBOX_TOKEN || '';
   
-  if (endLocation) {
-    // Point-to-point route with scenic waypoints
-    const latDiff = (endLocation.lat - startLocation.lat) / 3;
-    const lngDiff = (endLocation.lng - startLocation.lng) / 3;
+  let coordinates: number[][] = [];
+  let distance = 0;
+  
+  try {
+    if (endLocation) {
+      // Point-to-point route: just go from start to end
+      const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${startLocation.lng},${startLocation.lat};${endLocation.lng},${endLocation.lat}?geometries=geojson&overview=full&access_token=${accessToken}`;
+      
+      const response = await fetch(url);
+      const data = await response.json();
+      
+      if (data.routes && data.routes.length > 0) {
+        coordinates = data.routes[0].geometry.coordinates;
+        distance = data.routes[0].distance; // in meters
+      }
+    } else {
+      // Loop route: Calculate a destination point based on desired duration
+      // Average speed: 60 mph (96.56 km/h) for driving
+      // For a loop, we want half the distance to go out, half to come back
+      const avgSpeedKmh = 96.56; // 60 mph in km/h
+      const targetTotalDistanceMeters = (avgSpeedKmh * 1000 * duration) / 60; // Total distance for entire loop
+      const targetDistanceKm = targetTotalDistanceMeters / 1000 / 2; // Half distance for outbound leg
+      
+      // Try to generate a route that matches the target distance
+      // We may need to overshoot the radius to account for road network efficiency
+      let bestRoute: any = null;
+      let bestDistance = 0;
+      
+      // Pick a random direction and keep it consistent across attempts
+      const angle = Math.random() * 2 * Math.PI;
+      const kmPerDegree = 111; // Approximate km per degree latitude
+      
+      // Try multipliers that progressively overshoot to find the sweet spot
+      // Road networks are typically 1.2-1.6x less efficient than straight-line distance
+      const multipliers = [1.2, 1.4, 1.6, 1.8, 2.0];
+      
+      for (let attempt = 0; attempt < multipliers.length; attempt++) {
+        const multiplier = multipliers[attempt];
+        const adjustedDistanceKm = targetDistanceKm * multiplier;
+        
+        // Generate a destination point at the adjusted distance in the same direction
+        const latOffset = (adjustedDistanceKm / kmPerDegree) * Math.cos(angle);
+        const lngOffset = (adjustedDistanceKm / (kmPerDegree * Math.cos(startLocation.lat * Math.PI / 180))) * Math.sin(angle);
+        
+        const midPoint = {
+          lat: startLocation.lat + latOffset,
+          lng: startLocation.lng + lngOffset,
+        };
+        
+        // Get route from start to midpoint and back
+        const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${startLocation.lng},${startLocation.lat};${midPoint.lng},${midPoint.lat};${startLocation.lng},${startLocation.lat}?geometries=geojson&overview=full&access_token=${accessToken}`;
+        
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (data.routes && data.routes.length > 0) {
+          const routeDistance = data.routes[0].distance;
+          
+          // Keep this route if it's better than what we have
+          if (!bestRoute || Math.abs(routeDistance - targetTotalDistanceMeters) < Math.abs(bestDistance - targetTotalDistanceMeters)) {
+            bestRoute = data.routes[0];
+            bestDistance = routeDistance;
+          }
+          
+          // If we're within 10% of target, accept it
+          const tolerance = 0.10;
+          if (routeDistance >= targetTotalDistanceMeters * (1 - tolerance) && 
+              routeDistance <= targetTotalDistanceMeters * (1 + tolerance)) {
+            coordinates = bestRoute.geometry.coordinates;
+            distance = bestDistance;
+            break;
+          }
+        }
+      }
+      
+      // Use the best route we found
+      if (bestRoute) {
+        coordinates = bestRoute.geometry.coordinates;
+        distance = bestDistance;
+      }
+    }
     
-    coordinates = [
-      [startLocation.lng, startLocation.lat],
-      [startLocation.lng + lngDiff, startLocation.lat + latDiff + 0.005],
-      [startLocation.lng + lngDiff * 2, startLocation.lat + latDiff * 2 - 0.005],
-      [endLocation.lng, endLocation.lat],
-    ];
-    
-    // Calculate approximate distance (rough estimate)
-    const latDelta = Math.abs(endLocation.lat - startLocation.lat);
-    const lngDelta = Math.abs(endLocation.lng - startLocation.lng);
-    distance = Math.sqrt(latDelta * latDelta + lngDelta * lngDelta) * 111000 * 1.3; // ~1.3x for scenic routes
-  } else {
-    // Loop route starting and ending at the same location
-    coordinates = [
-      [startLocation.lng, startLocation.lat],
-      [startLocation.lng + 0.01, startLocation.lat + 0.01],
-      [startLocation.lng + 0.02, startLocation.lat - 0.01],
-      [startLocation.lng, startLocation.lat],
-    ];
-    distance = 5000; // meters (mock)
+    // If we got valid coordinates, create GeoJSON
+    if (coordinates.length > 0) {
+      const routeData = {
+        type: 'FeatureCollection',
+        features: [{
+          type: 'Feature',
+          geometry: {
+            type: 'LineString',
+            coordinates,
+          },
+          properties: {
+            name: 'AI Generated Route',
+            mode,
+          },
+        }],
+      };
+
+      return {
+        interpretation: interpretation.interpretation,
+        routeData,
+        distance: Math.round(distance),
+      };
+    }
+  } catch (error: any) {
+    console.error('Mapbox Directions API error:', error?.message || error);
   }
   
-  const mockRoute = {
+  // Fallback to simple route if API fails
+  const fallbackCoords = endLocation ? [
+    [startLocation.lng, startLocation.lat],
+    [endLocation.lng, endLocation.lat],
+  ] : [
+    [startLocation.lng, startLocation.lat],
+    [startLocation.lng + 0.01, startLocation.lat + 0.01],
+    [startLocation.lng, startLocation.lat],
+  ];
+  
+  const fallbackRoute = {
     type: 'FeatureCollection',
     features: [{
       type: 'Feature',
       geometry: {
         type: 'LineString',
-        coordinates,
+        coordinates: fallbackCoords,
       },
       properties: {
-        name: 'AI Generated Route',
+        name: 'Fallback Route',
         mode,
       },
     }],
@@ -159,7 +248,7 @@ export async function generateRouteWithAI(
 
   return {
     interpretation: interpretation.interpretation,
-    routeData: mockRoute,
-    distance: Math.round(distance),
+    routeData: fallbackRoute,
+    distance: endLocation ? 10000 : 5000, // Mock distance in meters
   };
 }

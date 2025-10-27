@@ -73,7 +73,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           validatedData.startLocation,
           validatedData.mode,
           undefined,
-          validatedData.endLocation
+          validatedData.endLocation,
+          validatedData.duration
         );
         aiInterpretation = aiResult.interpretation;
         routeData = aiResult.routeData;
@@ -86,7 +87,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           validatedData.startLocation,
           validatedData.mode,
           bpm,
-          validatedData.endLocation
+          validatedData.endLocation,
+          validatedData.duration
         );
         aiInterpretation = `Music-driven route (${bpm} BPM)`;
         routeData = aiResult.routeData;
@@ -102,7 +104,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           validatedData.startLocation,
           validatedData.mode,
           undefined,
-          validatedData.endLocation
+          validatedData.endLocation,
+          validatedData.duration
         );
         aiInterpretation = 'Quest route with local lore';
         routeData = aiResult.routeData;
@@ -114,7 +117,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           validatedData.startLocation,
           validatedData.mode,
           undefined,
-          validatedData.endLocation
+          validatedData.endLocation,
+          validatedData.duration
         );
         aiInterpretation = aiResult.interpretation;
         routeData = aiResult.routeData;
