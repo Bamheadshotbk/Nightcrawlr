@@ -65,6 +65,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let questStory = null;
       let routeData = null;
       let distance = 0;
+      let estimatedDuration = 0;
+      let navigationSteps: any[] = [];
 
       // Handle different modes
       if (validatedData.mode === 'classic' && validatedData.description) {
@@ -79,6 +81,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         aiInterpretation = aiResult.interpretation;
         routeData = aiResult.routeData;
         distance = aiResult.distance;
+        estimatedDuration = aiResult.duration;
+        navigationSteps = aiResult.steps;
       } else if (validatedData.mode === 'bpm') {
         // BPM mode - route based on music tempo
         const bpm = validatedData.musicContext?.bpm || 120;
@@ -93,6 +97,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         aiInterpretation = `Music-driven route (${bpm} BPM)`;
         routeData = aiResult.routeData;
         distance = aiResult.distance;
+        estimatedDuration = aiResult.duration;
+        navigationSteps = aiResult.steps;
       } else if (validatedData.mode === 'quest') {
         // Quest mode - generate story with local lore
         questStory = await generateQuestStory(
@@ -110,6 +116,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         aiInterpretation = 'Quest route with local lore';
         routeData = aiResult.routeData;
         distance = aiResult.distance;
+        estimatedDuration = aiResult.duration;
+        navigationSteps = aiResult.steps;
       } else {
         // Default classic mode without description
         const aiResult = await generateRouteWithAI(
@@ -123,10 +131,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         aiInterpretation = aiResult.interpretation;
         routeData = aiResult.routeData;
         distance = aiResult.distance;
+        estimatedDuration = aiResult.duration;
+        navigationSteps = aiResult.steps;
       }
 
       // Create route name based on mode and time
       const routeName = `${validatedData.mode.charAt(0).toUpperCase() + validatedData.mode.slice(1)} Drive - ${new Date().toLocaleDateString()}`;
+
+      // Augment routeData with navigation steps and estimated duration
+      const enhancedRouteData = {
+        ...routeData,
+        estimatedDuration, // Mapbox's estimated duration in seconds
+        navigationSteps, // Turn-by-turn navigation instructions
+      };
 
       const route = await storage.createRoute({
         name: routeName,
@@ -135,7 +152,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         duration: validatedData.duration,
         description: validatedData.description || null,
         aiInterpretation,
-        routeData,
+        routeData: enhancedRouteData,
         distance,
         questStory,
         musicContext: validatedData.musicContext || null,

@@ -114,11 +114,14 @@ export async function generateRouteWithAI(
   
   let coordinates: number[][] = [];
   let distance = 0;
+  let durationSeconds = 0;
+  let steps: any[] = [];
   
   try {
     if (endLocation) {
       // Point-to-point route: just go from start to end
-      const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${startLocation.lng},${startLocation.lat};${endLocation.lng},${endLocation.lat}?geometries=geojson&overview=full&access_token=${accessToken}`;
+      // Include steps for turn-by-turn navigation and banner_instructions for better UI
+      const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${startLocation.lng},${startLocation.lat};${endLocation.lng},${endLocation.lat}?geometries=geojson&overview=full&steps=true&banner_instructions=true&voice_instructions=true&access_token=${accessToken}`;
       
       const response = await fetch(url);
       const data = await response.json();
@@ -126,6 +129,9 @@ export async function generateRouteWithAI(
       if (data.routes && data.routes.length > 0) {
         coordinates = data.routes[0].geometry.coordinates;
         distance = data.routes[0].distance; // in meters
+        durationSeconds = data.routes[0].duration; // in seconds
+        // Extract steps from all legs
+        steps = data.routes[0].legs.flatMap((leg: any) => leg.steps || []);
       }
     } else {
       // Loop route: Calculate a destination point based on desired duration
@@ -161,8 +167,8 @@ export async function generateRouteWithAI(
           lng: startLocation.lng + lngOffset,
         };
         
-        // Get route from start to midpoint and back
-        const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${startLocation.lng},${startLocation.lat};${midPoint.lng},${midPoint.lat};${startLocation.lng},${startLocation.lat}?geometries=geojson&overview=full&access_token=${accessToken}`;
+        // Get route from start to midpoint and back with turn-by-turn navigation
+        const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${startLocation.lng},${startLocation.lat};${midPoint.lng},${midPoint.lat};${startLocation.lng},${startLocation.lat}?geometries=geojson&overview=full&steps=true&banner_instructions=true&voice_instructions=true&access_token=${accessToken}`;
         
         const response = await fetch(url);
         const data = await response.json();
@@ -182,6 +188,8 @@ export async function generateRouteWithAI(
               routeDistance <= targetTotalDistanceMeters * (1 + tolerance)) {
             coordinates = bestRoute.geometry.coordinates;
             distance = bestDistance;
+            durationSeconds = bestRoute.duration;
+            steps = bestRoute.legs.flatMap((leg: any) => leg.steps || []);
             break;
           }
         }
@@ -191,6 +199,8 @@ export async function generateRouteWithAI(
       if (bestRoute) {
         coordinates = bestRoute.geometry.coordinates;
         distance = bestDistance;
+        durationSeconds = bestRoute.duration;
+        steps = bestRoute.legs.flatMap((leg: any) => leg.steps || []);
       }
     }
     
@@ -215,6 +225,8 @@ export async function generateRouteWithAI(
         interpretation: interpretation.interpretation,
         routeData,
         distance: Math.round(distance),
+        duration: Math.round(durationSeconds), // Mapbox's estimated duration in seconds
+        steps, // Turn-by-turn navigation steps
       };
     }
   } catch (error: any) {
@@ -250,5 +262,7 @@ export async function generateRouteWithAI(
     interpretation: interpretation.interpretation,
     routeData: fallbackRoute,
     distance: endLocation ? 10000 : 5000, // Mock distance in meters
+    duration: endLocation ? 600 : 300, // Mock duration in seconds
+    steps: [], // No navigation steps for fallback
   };
 }
