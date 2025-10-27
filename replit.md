@@ -4,6 +4,20 @@
 
 Night Drive is a React-based web application that creates immersive late-night driving experiences by generating AI-powered scenic routes with integrated music playback and storytelling features. The app combines real-time geolocation tracking, map visualization using Mapbox, and OpenAI-powered route generation to deliver three distinct driving modes: Classic (scenic route interpretation), BPM (music-tempo-matched routing), and Quest (narrative-driven exploration with local lore).
 
+## Recent Changes (October 27, 2025)
+
+**Manual Address Entry Feature**
+- Added dual-option welcome screen: users can choose "Use My Location" or "Enter an Address"
+- Implemented Mapbox Geocoding API integration for address-to-coordinate conversion
+- Support for both loop routes and point-to-point (out-and-back) routes with manual addresses
+- Validation ensures destination address is provided for out-and-back routes
+
+**UI Improvements**
+- Added visual location marker (pin) on the map showing user's current position
+- Fixed control toggle button visibility on mobile (increased z-index to 50)
+- Welcome screen now offers manual address option as alternative to location permission
+- MapView only renders after user interaction to prevent WebGL errors in testing environments
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
