@@ -71,7 +71,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const aiResult = await generateRouteWithAI(
           validatedData.description,
           validatedData.startLocation,
-          validatedData.mode
+          validatedData.mode,
+          undefined,
+          validatedData.endLocation
         );
         aiInterpretation = aiResult.interpretation;
         routeData = aiResult.routeData;
@@ -83,7 +85,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           `Route matching ${bpm} BPM - ${bpm > 140 ? 'energetic and winding' : bpm > 100 ? 'moderate pacing' : 'relaxed and flowing'}`,
           validatedData.startLocation,
           validatedData.mode,
-          bpm
+          bpm,
+          validatedData.endLocation
         );
         aiInterpretation = `Music-driven route (${bpm} BPM)`;
         routeData = aiResult.routeData;
@@ -97,7 +100,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const aiResult = await generateRouteWithAI(
           'Scenic route with historical points of interest',
           validatedData.startLocation,
-          validatedData.mode
+          validatedData.mode,
+          undefined,
+          validatedData.endLocation
         );
         aiInterpretation = 'Quest route with local lore';
         routeData = aiResult.routeData;
@@ -107,7 +112,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const aiResult = await generateRouteWithAI(
           'Scenic late night drive',
           validatedData.startLocation,
-          validatedData.mode
+          validatedData.mode,
+          undefined,
+          validatedData.endLocation
         );
         aiInterpretation = aiResult.interpretation;
         routeData = aiResult.routeData;

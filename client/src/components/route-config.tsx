@@ -29,18 +29,131 @@ export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCrea
   const [duration, setDuration] = useState(30);
   const [isLoop, setIsLoop] = useState(true);
   const [description, setDescription] = useState('');
+  const [useManualAddress, setUseManualAddress] = useState(false);
+  const [startAddress, setStartAddress] = useState('');
+  const [endAddress, setEndAddress] = useState('');
+  const [startCoords, setStartCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [endCoords, setEndCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [geocoding, setGeocoding] = useState(false);
   const { toast } = useToast();
 
   const { data: nowPlaying } = useQuery<NowPlaying | null>({
     queryKey: ["/api/music/now-playing"],
   });
 
+  const geocodeAddress = async (address: string): Promise<{ lat: number; lng: number; address: string } | null> => {
+    const token = import.meta.env.VITE_MAPBOX_TOKEN;
+    if (!token) {
+      throw new Error('Mapbox token not configured');
+    }
+    
+    const response = await fetch(
+      `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(address)}.json?access_token=${token}&limit=1`
+    );
+    const data = await response.json();
+    
+    if (data.features && data.features.length > 0) {
+      const [lng, lat] = data.features[0].center;
+      return {
+        lat,
+        lng,
+        address: data.features[0].place_name,
+      };
+    }
+    return null;
+  };
+
+  const handleGeocodeAddresses = async (): Promise<{
+    start: { lat: number; lng: number; address: string };
+    end?: { lat: number; lng: number; address: string };
+  } | null> => {
+    if (!startAddress) {
+      toast({
+        title: "Start address required",
+        description: "Please enter a starting address",
+        variant: "destructive",
+      });
+      return null;
+    }
+
+    // Validate end address for out-and-back routes
+    if (!isLoop && !endAddress) {
+      toast({
+        title: "Destination required",
+        description: "Please enter a destination address for out-and-back routes",
+        variant: "destructive",
+      });
+      return null;
+    }
+
+    setGeocoding(true);
+    try {
+      const start = await geocodeAddress(startAddress);
+      if (!start) {
+        toast({
+          title: "Geocoding failed",
+          description: "Could not find the starting address",
+          variant: "destructive",
+        });
+        setGeocoding(false);
+        return null;
+      }
+      setStartCoords(start);
+
+      let end = undefined;
+      if (!isLoop && endAddress) {
+        end = await geocodeAddress(endAddress);
+        if (!end) {
+          toast({
+            title: "Geocoding failed",
+            description: "Could not find the destination address",
+            variant: "destructive",
+          });
+          setGeocoding(false);
+          return null;
+        }
+        setEndCoords(end);
+      }
+      
+      setGeocoding(false);
+      return { start, end };
+    } catch (error) {
+      toast({
+        title: "Geocoding error",
+        description: "Failed to convert addresses to coordinates",
+        variant: "destructive",
+      });
+      setGeocoding(false);
+      return null;
+    }
+  };
+
   const generateRouteMutation = useMutation<Route>({
     mutationFn: async (): Promise<Route> => {
-      if (!location) throw new Error('Location not available');
+      let finalStartLocation;
+      let finalEndLocation;
+
+      if (useManualAddress) {
+        // Geocode addresses if not already done
+        const geocodedAddresses = startCoords && (!isLoop ? endCoords : true)
+          ? { start: startCoords, end: endCoords || undefined }
+          : await handleGeocodeAddresses();
+        
+        if (!geocodedAddresses) {
+          throw new Error('Failed to geocode addresses');
+        }
+        
+        finalStartLocation = geocodedAddresses.start;
+        finalEndLocation = geocodedAddresses.end;
+      } else {
+        if (!location) throw new Error('Location not available');
+        finalStartLocation = location;
+        finalEndLocation = undefined;
+      }
 
       const request: RouteGenerationRequest = {
-        startLocation: location,
+        startLocation: finalStartLocation,
+        endLocation: finalEndLocation,
         mode,
         routeType: isLoop ? 'loop' : 'out-and-back',
         duration,
@@ -121,6 +234,73 @@ export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCrea
           />
         </div>
 
+        <div className="flex items-center justify-between p-4 rounded-lg border bg-card">
+          <div>
+            <Label htmlFor="manual-address" className="text-base font-medium">
+              Enter Addresses Manually
+            </Label>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Plan routes from anywhere
+            </p>
+          </div>
+          <Switch
+            id="manual-address"
+            checked={useManualAddress}
+            onCheckedChange={(checked) => {
+              setUseManualAddress(checked);
+              setStartCoords(null);
+              setEndCoords(null);
+            }}
+            data-testid="switch-manual-address"
+          />
+        </div>
+
+        {useManualAddress && (
+          <div className="space-y-4 p-4 rounded-lg border bg-card/50">
+            <div className="space-y-2">
+              <Label htmlFor="start-address" className="text-sm font-medium">
+                Starting Address*
+              </Label>
+              <Textarea
+                id="start-address"
+                placeholder="e.g., 1600 Amphitheatre Parkway, Mountain View, CA"
+                value={startAddress}
+                onChange={(e) => {
+                  setStartAddress(e.target.value);
+                  setStartCoords(null);
+                }}
+                className="min-h-16 resize-none"
+                data-testid="input-start-address"
+              />
+            </div>
+
+            {!isLoop && (
+              <div className="space-y-2">
+                <Label htmlFor="end-address" className="text-sm font-medium">
+                  Destination Address
+                </Label>
+                <Textarea
+                  id="end-address"
+                  placeholder="e.g., Pier 39, San Francisco, CA"
+                  value={endAddress}
+                  onChange={(e) => {
+                    setEndAddress(e.target.value);
+                    setEndCoords(null);
+                  }}
+                  className="min-h-16 resize-none"
+                  data-testid="input-end-address"
+                />
+              </div>
+            )}
+
+            {startCoords && (
+              <p className="text-xs text-green-600 dark:text-green-400">
+                ✓ Addresses geocoded successfully
+              </p>
+            )}
+          </div>
+        )}
+
         {mode === 'classic' && (
           <div className="space-y-2">
             <Label htmlFor="description" className="text-base font-semibold">
@@ -167,13 +347,13 @@ export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCrea
         size="lg"
         className="w-full h-16 text-lg font-semibold"
         onClick={() => generateRouteMutation.mutate()}
-        disabled={generateRouteMutation.isPending || !location}
+        disabled={generateRouteMutation.isPending || geocoding || (!useManualAddress && !location) || (useManualAddress && !startAddress)}
         data-testid="button-generate-route"
       >
-        {generateRouteMutation.isPending ? (
+        {generateRouteMutation.isPending || geocoding ? (
           <>
             <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-            Generating Route...
+            {geocoding ? 'Finding Addresses...' : 'Generating Route...'}
           </>
         ) : (
           `Start ${mode === 'quest' ? 'Quest' : 'Drive'}`

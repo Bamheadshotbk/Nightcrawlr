@@ -50,6 +50,11 @@ export const routeGenerationRequestSchema = z.object({
     lng: z.number(),
     address: z.string().optional(),
   }),
+  endLocation: z.object({
+    lat: z.number(),
+    lng: z.number(),
+    address: z.string().optional(),
+  }).optional(),
   mode: z.enum(['classic', 'bpm', 'quest']),
   routeType: z.enum(['loop', 'out-and-back']),
   duration: z.number().min(15).max(120), // 15-120 minutes

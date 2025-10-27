@@ -76,31 +76,58 @@ Respond with JSON in this format:
 
 export async function generateRouteWithAI(
   description: string,
-  location: { lat: number; lng: number },
+  startLocation: { lat: number; lng: number },
   mode: string,
-  bpm?: number
+  bpm?: number,
+  endLocation?: { lat: number; lng: number }
 ) {
   // This would integrate with a routing service in production
   // For MVP, we'll create a mock route based on AI interpretation
   
-  const interpretation = await interpretRouteDescription(description, location);
+  const interpretation = await interpretRouteDescription(description, startLocation);
   
-  // Mock route generation based on interpretation
+  // Generate route based on whether we have an end location
+  let coordinates;
+  let distance;
+  
+  if (endLocation) {
+    // Point-to-point route with scenic waypoints
+    const latDiff = (endLocation.lat - startLocation.lat) / 3;
+    const lngDiff = (endLocation.lng - startLocation.lng) / 3;
+    
+    coordinates = [
+      [startLocation.lng, startLocation.lat],
+      [startLocation.lng + lngDiff, startLocation.lat + latDiff + 0.005],
+      [startLocation.lng + lngDiff * 2, startLocation.lat + latDiff * 2 - 0.005],
+      [endLocation.lng, endLocation.lat],
+    ];
+    
+    // Calculate approximate distance (rough estimate)
+    const latDelta = Math.abs(endLocation.lat - startLocation.lat);
+    const lngDelta = Math.abs(endLocation.lng - startLocation.lng);
+    distance = Math.sqrt(latDelta * latDelta + lngDelta * lngDelta) * 111000 * 1.3; // ~1.3x for scenic routes
+  } else {
+    // Loop route starting and ending at the same location
+    coordinates = [
+      [startLocation.lng, startLocation.lat],
+      [startLocation.lng + 0.01, startLocation.lat + 0.01],
+      [startLocation.lng + 0.02, startLocation.lat - 0.01],
+      [startLocation.lng, startLocation.lat],
+    ];
+    distance = 5000; // meters (mock)
+  }
+  
   const mockRoute = {
     type: 'FeatureCollection',
     features: [{
       type: 'Feature',
       geometry: {
         type: 'LineString',
-        coordinates: [
-          [location.lng, location.lat],
-          [location.lng + 0.01, location.lat + 0.01],
-          [location.lng + 0.02, location.lat - 0.01],
-          [location.lng, location.lat], // Loop back
-        ],
+        coordinates,
       },
       properties: {
         name: 'AI Generated Route',
+        mode,
       },
     }],
   };
@@ -108,6 +135,6 @@ export async function generateRouteWithAI(
   return {
     interpretation: interpretation.interpretation,
     routeData: mockRoute,
-    distance: 5000, // meters (mock)
+    distance: Math.round(distance),
   };
 }
