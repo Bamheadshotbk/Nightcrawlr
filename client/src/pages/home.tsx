@@ -13,6 +13,8 @@ export default function Home() {
   const [currentStreet, setCurrentStreet] = useState("Locating...");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [activeRoute, setActiveRoute] = useState<Route | null>(null);
+  const [locationPermissionDenied, setLocationPermissionDenied] = useState(false);
+  const watchIdRef = useRef<number | null>(null);
 
   const { data: settings } = useQuery<Settings>({
     queryKey: ["/api/settings"],
@@ -20,14 +22,15 @@ export default function Home() {
 
   const questActive = activeRoute?.mode === 'quest';
 
-  useEffect(() => {
+  const requestLocation = () => {
     if ("geolocation" in navigator) {
-      const watchId = navigator.geolocation.watchPosition(
+      watchIdRef.current = navigator.geolocation.watchPosition(
         (position) => {
           setLocation({
             lat: position.coords.latitude,
             lng: position.coords.longitude,
           });
+          setLocationPermissionDenied(false);
           
           if (position.coords.speed !== null) {
             const speedMph = position.coords.speed * 2.237;
@@ -36,15 +39,27 @@ export default function Home() {
         },
         (error) => {
           console.error("Geolocation error:", error);
+          if (error.code === error.PERMISSION_DENIED) {
+            setLocationPermissionDenied(true);
+          }
         },
         {
           enableHighAccuracy: true,
           maximumAge: 0,
         }
       );
-
-      return () => navigator.geolocation.clearWatch(watchId);
     }
+  };
+
+  useEffect(() => {
+    // Automatically request location on mount
+    requestLocation();
+
+    return () => {
+      if (watchIdRef.current !== null) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+      }
+    };
   }, [settings?.units]);
 
   return (
@@ -54,6 +69,36 @@ export default function Home() {
         onStreetChange={setCurrentStreet}
         routeData={activeRoute?.routeData}
       />
+
+      {/* Location Permission Prompt */}
+      {!location && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+          <div className="max-w-md p-8 rounded-2xl bg-card border shadow-2xl text-center space-y-4">
+            <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+              <svg className="w-8 h-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <h2 className="text-2xl font-display font-bold">Enable Location Access</h2>
+            <p className="text-muted-foreground">
+              {locationPermissionDenied 
+                ? "Location access was denied. Please enable it in your browser settings to use Night Drive."
+                : "Night Drive needs your location to generate routes and track your journey. Please allow location access when prompted by your browser."
+              }
+            </p>
+            {locationPermissionDenied && (
+              <button
+                onClick={requestLocation}
+                className="w-full py-3 px-6 rounded-lg bg-primary text-primary-foreground font-semibold hover-elevate active-elevate-2"
+                data-testid="button-request-location"
+              >
+                Try Again
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <StatusBar
         speed={speed}
