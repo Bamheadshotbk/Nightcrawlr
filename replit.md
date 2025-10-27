@@ -6,19 +6,31 @@ Nightcrawlr is a React-based web application that creates immersive late-night d
 
 ## Recent Changes (October 27, 2025)
 
+**Turn-by-Turn Navigation Enhancement**
+- Implemented Mapbox Directions API with turn-by-turn navigation (`steps=true`, `banner_instructions=true`, `voice_instructions=true`)
+- New NavigationPanel component replaces ActiveRouteControls with comprehensive navigation UI
+- Current maneuver display showing instruction and distance to next turn
+- Expandable directions list showing all remaining navigation steps
+- Real-time position tracking to determine current step based on GPS location
+- Time remaining and distance stats (total, remaining, ETA) using Mapbox's estimated duration
+- Integrated music display within navigation panel (track name, artist, BPM)
+- Distance formatting supports imperial units (miles/feet)
+- Navigation steps stored in routeData JSONB field for all route modes
+
+**Real Driving Routes with Mapbox**
+- Routes now follow actual roads using Mapbox Directions API
+- Loop routes use retry logic with multiple distance multipliers (1.2x-2.0x) to approximate target duration
+- Point-to-point routes generated directly between start and end addresses
+- Mapbox's estimated duration replaces fixed 60 mph calculation for more accurate ETAs
+- Route generation accounts for road network efficiency and real-world routing
+
 **Critical Bug Fixes & UX Improvements**
 - Fixed settings panel scrolling issue with proper flex layout (min-h-0, overflow-hidden) and iOS momentum scrolling support
 - Made status bar clickable to open control sheet (tap anywhere on the bar)
 - Fixed FAB button visibility - now shows when location is available or in manual address mode
-- Fixed compass/navigation controls z-index - moved to top-right and positioned below status bar (88px from top)
+- Fixed compass/navigation controls positioning - moved to 180px from top (120px mobile) to prevent overlap
+- Fixed location marker z-index (set to 10) so it doesn't show through settings panel
 - Added keyboard accessibility to clickable status bar (role="button", Enter/Space key support)
-
-**Active Route Controls**
-- New ActiveRouteControls component shows route statistics, pause/resume/stop controls
-- Displays route duration, distance, and type in dedicated route stats cards
-- Shows quest story preview with "View Full Story" button in Quest mode
-- Includes safety warning reminder when route is active
-- Route tab automatically switches between planning mode and active route controls
 
 **UI Simplification & Resolution Optimization**
 - Simplified control sheet to use only drag handle (removed close button and floating reopen button)
