@@ -9,6 +9,7 @@ interface MapViewProps {
 export function MapView({ location, onStreetChange, routeData }: MapViewProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
+  const markerRef = useRef<any>(null);
 
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
@@ -31,6 +32,27 @@ export function MapView({ location, onStreetChange, routeData }: MapViewProps) {
 
   useEffect(() => {
     if (mapRef.current && location) {
+      const mapboxgl = (window as any).mapboxgl;
+      
+      // Update or create location marker
+      if (markerRef.current) {
+        markerRef.current.setLngLat([location.lng, location.lat]);
+      } else {
+        // Create custom marker element
+        const el = document.createElement('div');
+        el.className = 'location-marker';
+        el.style.width = '24px';
+        el.style.height = '24px';
+        el.style.borderRadius = '50%';
+        el.style.backgroundColor = 'hsl(var(--primary))';
+        el.style.border = '3px solid white';
+        el.style.boxShadow = '0 0 10px rgba(0,0,0,0.5)';
+        
+        markerRef.current = new mapboxgl.Marker(el)
+          .setLngLat([location.lng, location.lat])
+          .addTo(mapRef.current);
+      }
+
       mapRef.current.flyTo({
         center: [location.lng, location.lat],
         zoom: 14,

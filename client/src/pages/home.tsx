@@ -15,6 +15,7 @@ export default function Home() {
   const [activeRoute, setActiveRoute] = useState<Route | null>(null);
   const [locationPermissionDenied, setLocationPermissionDenied] = useState(false);
   const [locationRequested, setLocationRequested] = useState(false);
+  const [manualAddressMode, setManualAddressMode] = useState(false);
   const watchIdRef = useRef<number | null>(null);
 
   const { data: settings } = useQuery<Settings>({
@@ -65,19 +66,20 @@ export default function Home() {
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-background">
-      <MapView
-        location={location}
-        onStreetChange={setCurrentStreet}
-        routeData={activeRoute?.routeData}
-      />
+      {(location || locationRequested || manualAddressMode) && (
+        <MapView
+          location={location}
+          onStreetChange={setCurrentStreet}
+          routeData={activeRoute?.routeData}
+        />
+      )}
 
-      {/* Location Permission Prompt */}
-      {!location && !locationRequested && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/95 backdrop-blur-sm">
-          <div className="max-w-md p-8 rounded-2xl bg-card border shadow-2xl text-center space-y-6">
+      {!location && !locationRequested && !manualAddressMode && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/95 backdrop-blur-sm p-4">
+          <div className="max-w-md w-full p-8 rounded-2xl bg-card border shadow-2xl text-center space-y-6">
             <div className="w-20 h-20 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
               <svg className="w-10 h-10 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 013.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
               </svg>
             </div>
             <div>
@@ -89,21 +91,32 @@ export default function Home() {
             <p className="text-sm text-muted-foreground">
               {locationPermissionDenied 
                 ? "Location access was denied. Please enable it in your browser settings or click below to try again."
-                : "Click the button below to enable location access. Your browser will ask for permission to share your location."
+                : "Choose how you'd like to start planning your late night drive."
               }
             </p>
-            <button
-              onClick={requestLocation}
-              className="w-full py-4 px-6 rounded-lg bg-primary text-primary-foreground font-semibold text-lg hover-elevate active-elevate-2"
-              data-testid="button-enable-location"
-            >
-              {locationPermissionDenied ? "Try Again" : "Enable Location & Start"}
-            </button>
+            <div className="space-y-3">
+              <button
+                onClick={requestLocation}
+                className="w-full py-4 px-6 rounded-lg bg-primary text-primary-foreground font-semibold text-lg hover-elevate active-elevate-2"
+                data-testid="button-enable-location"
+              >
+                {locationPermissionDenied ? "Try Again" : "Use My Location"}
+              </button>
+              <button
+                onClick={() => {
+                  setManualAddressMode(true);
+                  setSheetOpen(true);
+                }}
+                className="w-full py-4 px-6 rounded-lg bg-card border border-primary/30 text-foreground font-semibold text-lg hover-elevate active-elevate-2"
+                data-testid="button-use-address"
+              >
+                Enter an Address
+              </button>
+            </div>
           </div>
         </div>
       )}
       
-      {/* Loading state while waiting for permission */}
       {!location && locationRequested && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/95 backdrop-blur-sm">
           <div className="max-w-md p-8 rounded-2xl bg-card border shadow-2xl text-center space-y-4">
@@ -121,7 +134,6 @@ export default function Home() {
         </div>
       )}
 
-      {/* Top Status Bar */}
       <StatusBar
         speed={speed}
         street={currentStreet}
@@ -129,12 +141,10 @@ export default function Home() {
         voiceEnabled={settings?.voiceNavigationEnabled ?? true}
       />
 
-      {/* Music Widget - Bottom Left */}
-      <div className="fixed bottom-6 left-6 z-30">
+      <div className="fixed bottom-6 left-6 z-20">
         <MusicWidget />
       </div>
 
-      {/* Quest Overlay - Full Screen */}
       {questActive && activeRoute?.questStory && (
         <QuestOverlay
           questStory={activeRoute.questStory}
@@ -142,7 +152,6 @@ export default function Home() {
         />
       )}
 
-      {/* Control Sheet - Bottom Drawer */}
       <ControlSheet
         location={location}
         isOpen={sheetOpen}
@@ -154,10 +163,9 @@ export default function Home() {
         }}
       />
 
-      {/* Toggle Button - Bottom Right */}
       <button
         onClick={() => setSheetOpen(!sheetOpen)}
-        className="fixed bottom-6 right-6 z-40 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-xl hover-elevate active-elevate-2 flex items-center justify-center transition-transform"
+        className="fixed bottom-6 right-6 z-50 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-xl hover-elevate active-elevate-2 flex items-center justify-center transition-transform"
         data-testid="button-toggle-sheet"
         aria-label="Toggle control panel"
       >
