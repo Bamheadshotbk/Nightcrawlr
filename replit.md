@@ -6,6 +6,20 @@ Nightcrawlr is a React-based web application that creates immersive late-night d
 
 ## Recent Changes (October 27, 2025)
 
+**Critical Bug Fixes & UX Improvements**
+- Fixed settings panel scrolling issue with proper flex layout (min-h-0, overflow-hidden) and iOS momentum scrolling support
+- Made status bar clickable to open control sheet (tap anywhere on the bar)
+- Fixed FAB button visibility - now shows when location is available or in manual address mode
+- Fixed compass/navigation controls z-index - moved to top-right and positioned below status bar (88px from top)
+- Added keyboard accessibility to clickable status bar (role="button", Enter/Space key support)
+
+**Active Route Controls**
+- New ActiveRouteControls component shows route statistics, pause/resume/stop controls
+- Displays route duration, distance, and type in dedicated route stats cards
+- Shows quest story preview with "View Full Story" button in Quest mode
+- Includes safety warning reminder when route is active
+- Route tab automatically switches between planning mode and active route controls
+
 **UI Simplification & Resolution Optimization**
 - Simplified control sheet to use only drag handle (removed close button and floating reopen button)
 - Optimized sheet height to 60vh mobile / 70vh desktop for better content accessibility across all resolutions
@@ -28,6 +42,7 @@ Nightcrawlr is a React-based web application that creates immersive late-night d
 - Added visual location marker (pin) on the map showing user's current position
 - Welcome screen now offers manual address option as alternative to location permission
 - MapView only renders after user interaction to prevent WebGL errors in testing environments
+- Subtle scrollbar that only appears on hover for cleaner UI
 
 **Branding**
 - Updated app name from "Night Drive" to "Nightcrawlr" throughout the application
