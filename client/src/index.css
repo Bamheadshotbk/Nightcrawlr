@@ -362,6 +362,7 @@
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
     transition: scrollbar-color 0.3s ease;
+    -webkit-overflow-scrolling: touch; /* iOS momentum scrolling */
   }
 
   .overflow-y-auto:hover,
@@ -395,5 +396,16 @@
   .overflow-y-auto::-webkit-scrollbar-thumb:hover,
   .overflow-auto::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--muted-foreground) / 0.5);
+  }
+
+  /* Mapbox navigation controls positioning - ensure they're below status bar */
+  .mapboxgl-ctrl-top-right {
+    top: 88px !important;
+    z-index: 25 !important;
+  }
+
+  .mapboxgl-ctrl-top-left {
+    top: 88px !important;
+    z-index: 25 !important;
   }
 }

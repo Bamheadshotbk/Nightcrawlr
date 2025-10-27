@@ -139,6 +139,7 @@ export default function Home() {
         street={currentStreet}
         distance={activeRoute?.distance || 0}
         voiceEnabled={settings?.voiceNavigationEnabled ?? true}
+        onOpenSettings={() => setSheetOpen(true)}
       />
 
       <div className="fixed bottom-6 left-6 z-20">
@@ -162,9 +163,11 @@ export default function Home() {
           setSheetOpen(false);
         }}
         manualAddressMode={manualAddressMode}
+        activeRoute={activeRoute}
+        onRouteEnd={() => setActiveRoute(null)}
       />
 
-      {!sheetOpen && (
+      {!sheetOpen && (location || manualAddressMode) && (
         <button
           onClick={() => setSheetOpen(!sheetOpen)}
           className="fixed bottom-6 right-6 z-50 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-2xl hover-elevate active-elevate-2 flex items-center justify-center transition-all ring-4 ring-primary/20"

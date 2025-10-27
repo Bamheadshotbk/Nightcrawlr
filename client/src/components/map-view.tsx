@@ -33,7 +33,12 @@ export function MapView({ location, onStreetChange, routeData }: MapViewProps) {
           console.warn('Mapbox error (non-blocking):', e);
         });
 
-        mapRef.current.addControl(new mapboxgl.NavigationControl(), 'top-left');
+        // Add navigation controls to top-right to avoid overlap with status bar
+        mapRef.current.addControl(new mapboxgl.NavigationControl({
+          showCompass: true,
+          showZoom: true,
+          visualizePitch: true,
+        }), 'top-right');
       } catch (error) {
         console.error('Failed to initialize map:', error);
         setMapError(true);
