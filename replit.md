@@ -6,24 +6,31 @@ Nightcrawlr is a React-based web application that creates immersive late-night d
 
 ## Recent Changes (October 27, 2025)
 
+**UI Simplification & Resolution Optimization**
+- Simplified control sheet to use only drag handle (removed close button and floating reopen button)
+- Optimized sheet height to 60vh mobile / 70vh desktop for better content accessibility across all resolutions
+- Removed bottom padding to maximize usable space within the sheet
+- Control sheet now works seamlessly on PC, mobile, and any resolution
+
 **Manual Address Entry Feature**
 - Added dual-option welcome screen: users can choose "Use My Location" or "Enter an Address"
 - Implemented Mapbox Geocoding API integration for address-to-coordinate conversion
 - Support for both loop routes and point-to-point (out-and-back) routes with manual addresses
 - Validation ensures destination address is provided for out-and-back routes
+- Removed redundant address toggle from route config (mode is set at welcome screen)
+
+**Route Type Selection Enhancement**
+- Changed from toggle switch to two side-by-side buttons for route type selection
+- "Loop Route" and "Out & Back" buttons with icons and clear descriptions
+- More intuitive and easier to understand at a glance
 
 **UI Improvements**
 - Added visual location marker (pin) on the map showing user's current position
 - Welcome screen now offers manual address option as alternative to location permission
 - MapView only renders after user interaction to prevent WebGL errors in testing environments
 
-**Mobile Usability Enhancements**
-- Control sheet optimized for mobile: 75vh height (vs 85vh on larger screens) to ensure toggle button visibility
-- Added scrollable content with bottom padding (pb-24) to prevent content being hidden behind reopen button
-- Centered drag handle for easy sheet dismissal via swipe gesture
-- 60px close button with visible "Close" text and aria-label for accessibility
-- Reopen button (floating action button) only visible when sheet is closed, with visual prominence (ring, shadow) at z-index 50
-- All interactive elements meet 60px minimum touch target for driver safety
+**Branding**
+- Updated app name from "Night Drive" to "Nightcrawlr" throughout the application
 
 ## User Preferences
 
