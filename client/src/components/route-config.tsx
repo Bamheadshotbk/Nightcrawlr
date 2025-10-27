@@ -16,6 +16,7 @@ interface RouteConfigProps {
   onQuestStart: () => void;
   onClose: () => void;
   onRouteCreated?: (route: Route) => void;
+  manualAddressMode: boolean;
 }
 
 const durations = [
@@ -25,11 +26,10 @@ const durations = [
   { value: 120, label: '2 hr' },
 ];
 
-export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCreated }: RouteConfigProps) {
+export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCreated, manualAddressMode }: RouteConfigProps) {
   const [duration, setDuration] = useState(30);
   const [isLoop, setIsLoop] = useState(true);
   const [description, setDescription] = useState('');
-  const [useManualAddress, setUseManualAddress] = useState(false);
   const [startAddress, setStartAddress] = useState('');
   const [endAddress, setEndAddress] = useState('');
   const [startCoords, setStartCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -133,7 +133,7 @@ export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCrea
       let finalStartLocation;
       let finalEndLocation;
 
-      if (useManualAddress) {
+      if (manualAddressMode) {
         // Geocode addresses if not already done
         const geocodedAddresses = startCoords && (!isLoop ? endCoords : true)
           ? { start: startCoords, end: endCoords || undefined }
@@ -214,48 +214,37 @@ export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCrea
           </div>
         </div>
 
-        <div className="flex items-center justify-between p-4 rounded-lg border bg-card">
-          <div className="flex items-center gap-3">
-            {isLoop ? <Repeat className="h-5 w-5 text-muted-foreground" /> : <Navigation className="h-5 w-5 text-muted-foreground" />}
-            <div>
-              <Label htmlFor="route-type" className="text-base font-medium">
-                {isLoop ? 'Loop Route' : 'Out & Back'}
-              </Label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {isLoop ? 'Return to starting point' : 'Drive out and return same way'}
-              </p>
-            </div>
+        <div>
+          <Label className="text-base font-semibold mb-3 block">Route Type</Label>
+          <div className="grid grid-cols-2 gap-3">
+            <Button
+              variant={isLoop ? "default" : "outline"}
+              className="h-auto p-4 flex-col items-start gap-2"
+              onClick={() => setIsLoop(true)}
+              data-testid="button-route-loop"
+            >
+              <Repeat className="h-5 w-5" />
+              <div className="text-left">
+                <div className="font-semibold">Loop Route</div>
+                <div className="text-xs font-normal opacity-80">Return to start</div>
+              </div>
+            </Button>
+            <Button
+              variant={!isLoop ? "default" : "outline"}
+              className="h-auto p-4 flex-col items-start gap-2"
+              onClick={() => setIsLoop(false)}
+              data-testid="button-route-out-back"
+            >
+              <Navigation className="h-5 w-5" />
+              <div className="text-left">
+                <div className="font-semibold">Out & Back</div>
+                <div className="text-xs font-normal opacity-80">Same way return</div>
+              </div>
+            </Button>
           </div>
-          <Switch
-            id="route-type"
-            checked={isLoop}
-            onCheckedChange={setIsLoop}
-            data-testid="switch-route-type"
-          />
         </div>
 
-        <div className="flex items-center justify-between p-4 rounded-lg border bg-card">
-          <div>
-            <Label htmlFor="manual-address" className="text-base font-medium">
-              Enter Addresses Manually
-            </Label>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Plan routes from anywhere
-            </p>
-          </div>
-          <Switch
-            id="manual-address"
-            checked={useManualAddress}
-            onCheckedChange={(checked) => {
-              setUseManualAddress(checked);
-              setStartCoords(null);
-              setEndCoords(null);
-            }}
-            data-testid="switch-manual-address"
-          />
-        </div>
-
-        {useManualAddress && (
+        {manualAddressMode && (
           <div className="space-y-4 p-4 rounded-lg border bg-card/50">
             <div className="space-y-2">
               <Label htmlFor="start-address" className="text-sm font-medium">
@@ -347,7 +336,7 @@ export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCrea
         size="lg"
         className="w-full h-16 text-lg font-semibold"
         onClick={() => generateRouteMutation.mutate()}
-        disabled={generateRouteMutation.isPending || geocoding || (!useManualAddress && !location) || (useManualAddress && !startAddress)}
+        disabled={generateRouteMutation.isPending || geocoding || (!manualAddressMode && !location) || (manualAddressMode && !startAddress)}
         data-testid="button-generate-route"
       >
         {generateRouteMutation.isPending || geocoding ? (

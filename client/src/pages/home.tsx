@@ -83,7 +83,7 @@ export default function Home() {
               </svg>
             </div>
             <div>
-              <h1 className="text-3xl font-display font-bold mb-2">Night Drive</h1>
+              <h1 className="text-3xl font-display font-bold mb-2">Nightcrawlr</h1>
               <p className="text-muted-foreground">
                 Your AI-powered late night route planner
               </p>
@@ -161,6 +161,7 @@ export default function Home() {
           setActiveRoute(route);
           setSheetOpen(false);
         }}
+        manualAddressMode={manualAddressMode}
       />
 
       {!sheetOpen && (

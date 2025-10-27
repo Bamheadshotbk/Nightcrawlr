@@ -1,8 +1,8 @@
-# Night Drive - Late Night Route Planner
+# Nightcrawlr - Late Night Route Planner
 
 ## Overview
 
-Night Drive is a React-based web application that creates immersive late-night driving experiences by generating AI-powered scenic routes with integrated music playback and storytelling features. The app combines real-time geolocation tracking, map visualization using Mapbox, and OpenAI-powered route generation to deliver three distinct driving modes: Classic (scenic route interpretation), BPM (music-tempo-matched routing), and Quest (narrative-driven exploration with local lore).
+Nightcrawlr is a React-based web application that creates immersive late-night driving experiences by generating AI-powered scenic routes with integrated music playback and storytelling features. The app combines real-time geolocation tracking, map visualization using Mapbox, and OpenAI-powered route generation to deliver three distinct driving modes: Classic (scenic route interpretation), BPM (music-tempo-matched routing), and Quest (narrative-driven exploration with local lore).
 
 ## Recent Changes (October 27, 2025)
 
@@ -14,9 +14,16 @@ Night Drive is a React-based web application that creates immersive late-night d
 
 **UI Improvements**
 - Added visual location marker (pin) on the map showing user's current position
-- Fixed control toggle button visibility on mobile (increased z-index to 50)
 - Welcome screen now offers manual address option as alternative to location permission
 - MapView only renders after user interaction to prevent WebGL errors in testing environments
+
+**Mobile Usability Enhancements**
+- Control sheet optimized for mobile: 75vh height (vs 85vh on larger screens) to ensure toggle button visibility
+- Added scrollable content with bottom padding (pb-24) to prevent content being hidden behind reopen button
+- Centered drag handle for easy sheet dismissal via swipe gesture
+- 60px close button with visible "Close" text and aria-label for accessibility
+- Reopen button (floating action button) only visible when sheet is closed, with visual prominence (ring, shadow) at z-index 50
+- All interactive elements meet 60px minimum touch target for driver safety
 
 ## User Preferences
 

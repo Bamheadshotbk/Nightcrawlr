@@ -5,8 +5,7 @@ import { ModeSelector } from "@/components/mode-selector";
 import { RouteConfig } from "@/components/route-config";
 import { SavedRoutes } from "@/components/saved-routes";
 import { SettingsPanel } from "@/components/settings-panel";
-import { Map, Clock, Settings, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Map, Clock, Settings } from "lucide-react";
 
 import type { Route } from "@shared/schema";
 
@@ -16,30 +15,21 @@ interface ControlSheetProps {
   onOpenChange: (open: boolean) => void;
   onQuestStart: () => void;
   onRouteCreated?: (route: Route) => void;
+  manualAddressMode: boolean;
 }
 
-export function ControlSheet({ location, isOpen, onOpenChange, onQuestStart, onRouteCreated }: ControlSheetProps) {
+export function ControlSheet({ location, isOpen, onOpenChange, onQuestStart, onRouteCreated, manualAddressMode }: ControlSheetProps) {
   const [selectedMode, setSelectedMode] = useState<'classic' | 'bpm' | 'quest'>('classic');
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="h-[75vh] md:h-[85vh] rounded-t-3xl p-0 border-t-2 border-primary/20"
+        className="h-[60vh] md:h-[70vh] rounded-t-3xl p-0 border-t-2 border-primary/20"
       >
         <div className="h-full flex flex-col">
-          <div className="relative flex items-center justify-center py-3">
-            <div className="w-12 h-1.5 rounded-full bg-muted" />
-            <Button
-              variant="ghost"
-              onClick={() => onOpenChange(false)}
-              className="absolute right-4 min-h-[60px] px-4 gap-2"
-              data-testid="button-close-sheet"
-              aria-label="Close control panel"
-            >
-              <X className="h-5 w-5" />
-              <span>Close</span>
-            </Button>
+          <div className="flex items-center justify-center py-4 cursor-grab active:cursor-grabbing">
+            <div className="w-12 h-1.5 rounded-full bg-muted-foreground/50" />
           </div>
 
           <Tabs defaultValue="route" className="flex-1 flex flex-col">
@@ -71,7 +61,7 @@ export function ControlSheet({ location, isOpen, onOpenChange, onQuestStart, onR
             </TabsList>
 
             <div className="flex-1 overflow-y-auto">
-              <TabsContent value="route" className="m-0 p-6 pb-24 space-y-6">
+              <TabsContent value="route" className="m-0 p-6 space-y-6">
                 <ModeSelector
                   selectedMode={selectedMode}
                   onModeChange={setSelectedMode}
@@ -82,14 +72,15 @@ export function ControlSheet({ location, isOpen, onOpenChange, onQuestStart, onR
                   onQuestStart={onQuestStart}
                   onClose={() => onOpenChange(false)}
                   onRouteCreated={onRouteCreated}
+                  manualAddressMode={manualAddressMode}
                 />
               </TabsContent>
 
-              <TabsContent value="saved" className="m-0 p-6 pb-24">
+              <TabsContent value="saved" className="m-0 p-6">
                 <SavedRoutes onClose={() => onOpenChange(false)} />
               </TabsContent>
 
-              <TabsContent value="settings" className="m-0 p-6 pb-24">
+              <TabsContent value="settings" className="m-0 p-6">
                 <SettingsPanel />
               </TabsContent>
             </div>
