@@ -194,13 +194,13 @@ export default function Home() {
         onRouteEnd={() => setActiveRoute(null)}
       />
 
-      {!sheetOpen && !activeRoute && (location || manualAddressMode) && (
+      {!sheetOpen && (location || manualAddressMode) && (
         <button
           onClick={() => {
             console.log('FAB clicked, opening sheet');
             setSheetOpen(true);
           }}
-          className="fixed bottom-6 right-6 z-[100] h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-2xl hover-elevate active-elevate-2 flex items-center justify-center transition-all ring-4 ring-primary/20"
+          className="fixed top-6 left-6 z-[100] h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-2xl hover-elevate active-elevate-2 flex items-center justify-center transition-all ring-4 ring-primary/20"
           data-testid="button-toggle-sheet"
           aria-label="Open control panel"
         >
