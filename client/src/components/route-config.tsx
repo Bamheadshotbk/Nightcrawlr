@@ -350,10 +350,30 @@ export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCrea
         )}
 
         {mode === 'bpm' && (
-          <div className="p-4 rounded-lg border bg-card/50 backdrop-blur">
-            <p className="text-sm text-muted-foreground">
-              Connect your music service to generate routes that match your current track's tempo and energy.
-            </p>
+          <div className="p-4 rounded-lg border border-primary/30 bg-card/50 backdrop-blur space-y-3">
+            {nowPlaying && nowPlaying.trackName ? (
+              <div>
+                <p className="text-sm font-semibold text-primary mb-2">
+                  🎵 Now Playing
+                </p>
+                <div className="text-sm">
+                  <div className="font-medium">{nowPlaying.trackName}</div>
+                  <div className="text-muted-foreground">{nowPlaying.artist}</div>
+                  {nowPlaying.bpm && (
+                    <div className="text-xs text-primary mt-1">{nowPlaying.bpm} BPM</div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div>
+                <p className="text-sm text-muted-foreground mb-2">
+                  Connect your Spotify account to generate routes that match your current track's tempo and energy.
+                </p>
+                <p className="text-xs text-primary">
+                  Go to Settings → Music Service to connect
+                </p>
+              </div>
+            )}
           </div>
         )}
 

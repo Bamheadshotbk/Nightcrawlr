@@ -170,6 +170,47 @@ export function SettingsPanel() {
           </RadioGroup>
         </div>
 
+        {/* Music Service Connection */}
+        <div className="space-y-3">
+          <div>
+            <Label className="text-base font-medium">Music Service</Label>
+            <p className="text-xs text-muted-foreground mt-1">
+              Connect your music account for BPM mode
+            </p>
+          </div>
+          <div className="p-4 rounded-lg border bg-card space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Music className="h-5 w-5 text-primary" />
+                <div>
+                  <div className="font-medium">Spotify</div>
+                  <div className="text-xs text-muted-foreground">
+                    Required for BPM Mode and music features
+                  </div>
+                </div>
+              </div>
+            </div>
+            <a
+              href="https://replit.com/~"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block"
+            >
+              <Button
+                variant="outline"
+                className="w-full h-12"
+                data-testid="button-connect-spotify"
+              >
+                <Music className="h-5 w-5 mr-2" />
+                Connect Spotify Account
+              </Button>
+            </a>
+            <p className="text-xs text-muted-foreground text-center">
+              Click to open Replit Connections and link your Spotify account
+            </p>
+          </div>
+        </div>
+
         {/* Emergency Pull Over */}
         <div className="p-4 rounded-lg border border-destructive/30 bg-destructive/5">
           <div className="flex items-start gap-3 mb-3">

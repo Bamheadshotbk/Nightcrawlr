@@ -194,7 +194,7 @@ export default function Home() {
         onRouteEnd={() => setActiveRoute(null)}
       />
 
-      {!sheetOpen && (location || manualAddressMode) && (
+      {!sheetOpen && !activeRoute && (location || manualAddressMode) && (
         <button
           onClick={() => {
             console.log('FAB clicked, opening sheet');
