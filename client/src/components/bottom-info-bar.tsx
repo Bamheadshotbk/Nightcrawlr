@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
-import { Clock, MapPin, Music, Square, Flag, Bookmark, Check } from "lucide-react";
+import { Clock, MapPin, Music, Square, Flag, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
 import type { Route } from "@shared/schema";
 
 interface BottomInfoBarProps {
@@ -93,8 +92,6 @@ function getETA(seconds: number): string {
 
 export function BottomInfoBar({ route, currentPosition, nowPlaying, onEndRoute }: BottomInfoBarProps) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [showSavedConfirmation, setShowSavedConfirmation] = useState(false);
-  const { toast } = useToast();
   
   const navigationSteps = (route.routeData as any)?.navigationSteps || [];
   
@@ -167,30 +164,13 @@ export function BottomInfoBar({ route, currentPosition, nowPlaying, onEndRoute }
 
         <div className="grid grid-cols-2 gap-3">
           <Button
-            variant={showSavedConfirmation ? "default" : "outline"}
+            variant="outline"
             className="h-12 md:h-14 text-base md:text-lg font-semibold"
-            onClick={() => {
-              setShowSavedConfirmation(true);
-              toast({
-                title: "Route Saved!",
-                description: "Find it in your Saved Routes",
-              });
-              setTimeout(() => setShowSavedConfirmation(false), 2000);
-            }}
-            data-testid="button-save-route"
-            disabled={showSavedConfirmation}
+            disabled
+            data-testid="button-saved-status"
           >
-            {showSavedConfirmation ? (
-              <>
-                <Check className="h-5 w-5 mr-2" />
-                Saved!
-              </>
-            ) : (
-              <>
-                <Bookmark className="h-5 w-5 mr-2" />
-                Save
-              </>
-            )}
+            <Check className="h-5 w-5 mr-2 text-green-500" />
+            <span className="text-green-600 dark:text-green-400">Saved</span>
           </Button>
           <Button
             variant="destructive"

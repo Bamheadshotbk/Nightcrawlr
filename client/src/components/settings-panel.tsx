@@ -7,7 +7,7 @@ import { SiSpotify, SiApplemusic } from "react-icons/si";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertCircle, Zap, TreePine } from "lucide-react";
+import { AlertCircle, Zap, TreePine, Music } from "lucide-react";
 import type { Settings } from "@shared/schema";
 
 export function SettingsPanel() {

@@ -6,6 +6,15 @@ Nightcrawlr is a React-based web application that creates immersive late-night d
 
 ## Recent Changes (October 28, 2025)
 
+**Mobile Release Optimizations**
+- **Road preference moved to per-route setting**: Moved from global Settings panel to Route Config panel for per-route customization
+- **Enhanced backroads routing**: Now excludes both motorways AND trunk roads (major arterials), uses 1.3x radius multiplier to escape urban areas faster, and different distance multipliers for backroads vs balanced mode (1.0-1.8x vs 0.8-1.6x)
+- **Auto-save with status indicator**: Routes automatically saved on generation; BottomInfoBar shows "Saved" status indicator for confirmation
+- **Spotify account linking**: Added connection button in Settings panel directing users to Replit Connections
+- **Improved BPM mode UI**: Shows now-playing track info when connected, or connection prompt when not
+- **FAB button fix**: Now properly hidden during active navigation and visible when route planning
+- **Mobile-ready**: All features tested and optimized for iPhone navigation experience
+
 **Mobile-First Navigation UI Redesign**
 - Complete redesign of navigation experience inspired by Google Maps and Waze
 - **TopInstructionBar**: Fixed position below status bar showing current turn instruction and distance
