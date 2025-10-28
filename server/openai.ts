@@ -116,8 +116,13 @@ export async function generateRouteWithAI(
   // Build exclude parameter based on road preference
   // Note: Mapbox routing defaults to fastest routes (highways preferred when faster)
   let excludeParam = '';
+  let radiusMultiplier = 1.0; // For backroads, we'll use a larger radius to get out of city
+  
   if (roadPreference === 'backroads') {
-    excludeParam = '&exclude=motorway'; // Avoid highways for scenic backroads
+    // Exclude motorways (highways) AND trunk roads (major arterial roads)
+    // This forces the route onto smaller, more scenic roads
+    excludeParam = '&exclude=motorway,trunk';
+    radiusMultiplier = 1.3; // Larger radius to quickly escape urban areas
   }
   // 'balanced' and other preferences use default Mapbox routing (fastest route)
   
@@ -151,7 +156,8 @@ export async function generateRouteWithAI(
       
       // Calculate radius for a roughly circular route
       // Circumference = 2πr, so r = circumference / 2π
-      const radiusKm = targetDistanceKm / (2 * Math.PI);
+      const baseRadiusKm = targetDistanceKm / (2 * Math.PI);
+      const radiusKm = baseRadiusKm * radiusMultiplier; // Apply backroads multiplier if needed
       
       let bestRoute: any = null;
       let bestDistance = 0;
@@ -160,7 +166,11 @@ export async function generateRouteWithAI(
       const startAngle = Math.random() * 2 * Math.PI;
       const kmPerDegree = 111;
       
-      const multipliers = [0.8, 1.0, 1.2, 1.4, 1.6];
+      // For backroads mode, use larger multipliers to favor longer routes on scenic roads
+      // For balanced mode, use tighter multipliers for efficient routing
+      const multipliers = roadPreference === 'backroads' 
+        ? [1.0, 1.2, 1.4, 1.6, 1.8] 
+        : [0.8, 1.0, 1.2, 1.4, 1.6];
       
       for (let attempt = 0; attempt < multipliers.length; attempt++) {
         const multiplier = multipliers[attempt];
