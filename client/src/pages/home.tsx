@@ -4,6 +4,8 @@ import { ControlSheet } from "@/components/control-sheet";
 import { StatusBar } from "@/components/status-bar";
 import { MusicWidget } from "@/components/music-widget";
 import { QuestOverlay } from "@/components/quest-overlay";
+import { TopInstructionBar } from "@/components/top-instruction-bar";
+import { BottomInfoBar } from "@/components/bottom-info-bar";
 import { useQuery } from "@tanstack/react-query";
 import type { Settings, Route } from "@shared/schema";
 
@@ -20,6 +22,15 @@ export default function Home() {
 
   const { data: settings } = useQuery<Settings>({
     queryKey: ["/api/settings"],
+  });
+
+  const { data: nowPlaying } = useQuery<{
+    trackName?: string;
+    artist?: string;
+    bpm?: number;
+  } | null>({
+    queryKey: ["/api/music/now-playing"],
+    refetchInterval: activeRoute ? 5000 : false,
   });
 
   const questActive = activeRoute?.mode === 'quest';
@@ -139,8 +150,22 @@ export default function Home() {
         street={currentStreet}
         distance={activeRoute?.distance || 0}
         voiceEnabled={settings?.voiceNavigationEnabled ?? true}
-        onOpenSettings={() => setSheetOpen(true)}
       />
+
+      {activeRoute && (
+        <>
+          <TopInstructionBar
+            route={activeRoute}
+            currentPosition={location}
+          />
+          <BottomInfoBar
+            route={activeRoute}
+            currentPosition={location}
+            nowPlaying={nowPlaying}
+            onEndRoute={() => setActiveRoute(null)}
+          />
+        </>
+      )}
 
       {!activeRoute && (
         <div className="fixed bottom-6 left-6 z-20">

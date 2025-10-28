@@ -5,9 +5,7 @@ import { ModeSelector } from "@/components/mode-selector";
 import { RouteConfig } from "@/components/route-config";
 import { SavedRoutes } from "@/components/saved-routes";
 import { SettingsPanel } from "@/components/settings-panel";
-import { NavigationPanel } from "@/components/navigation-panel";
 import { Map, Clock, Settings } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 
 import type { Route } from "@shared/schema";
 
@@ -24,17 +22,6 @@ interface ControlSheetProps {
 
 export function ControlSheet({ location, isOpen, onOpenChange, onQuestStart, onRouteCreated, manualAddressMode, activeRoute, onRouteEnd }: ControlSheetProps) {
   const [selectedMode, setSelectedMode] = useState<'classic' | 'bpm' | 'quest'>('classic');
-  const [isPaused, setIsPaused] = useState(false);
-  
-  // Fetch now playing music data
-  const { data: nowPlaying } = useQuery<{
-    trackName?: string;
-    artist?: string;
-    bpm?: number;
-  } | null>({
-    queryKey: ["/api/music/now-playing"],
-    refetchInterval: activeRoute ? 5000 : false, // Only poll when route is active
-  });
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -77,36 +64,18 @@ export function ControlSheet({ location, isOpen, onOpenChange, onQuestStart, onR
 
             <div className="flex-1 min-h-0 overflow-y-auto">
               <TabsContent value="route" className="m-0 p-6 space-y-6 h-full">
-                {activeRoute ? (
-                  <NavigationPanel
-                    route={activeRoute}
-                    currentPosition={location}
-                    isPaused={isPaused}
-                    onPause={() => setIsPaused(true)}
-                    onResume={() => setIsPaused(false)}
-                    onStop={() => {
-                      onRouteEnd?.();
-                      setIsPaused(false);
-                      onOpenChange(false);
-                    }}
-                    nowPlaying={nowPlaying}
-                  />
-                ) : (
-                  <>
-                    <ModeSelector
-                      selectedMode={selectedMode}
-                      onModeChange={setSelectedMode}
-                    />
-                    <RouteConfig
-                      mode={selectedMode}
-                      location={location}
-                      onQuestStart={onQuestStart}
-                      onClose={() => onOpenChange(false)}
-                      onRouteCreated={onRouteCreated}
-                      manualAddressMode={manualAddressMode}
-                    />
-                  </>
-                )}
+                <ModeSelector
+                  selectedMode={selectedMode}
+                  onModeChange={setSelectedMode}
+                />
+                <RouteConfig
+                  mode={selectedMode}
+                  location={location}
+                  onQuestStart={onQuestStart}
+                  onClose={() => onOpenChange(false)}
+                  onRouteCreated={onRouteCreated}
+                  manualAddressMode={manualAddressMode}
+                />
               </TabsContent>
 
               <TabsContent value="saved" className="m-0 p-6 h-full">

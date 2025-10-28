@@ -9,10 +9,9 @@ interface StatusBarProps {
   street: string;
   distance: number;
   voiceEnabled: boolean;
-  onOpenSettings?: () => void;
 }
 
-export function StatusBar({ speed, street, distance, voiceEnabled, onOpenSettings }: StatusBarProps) {
+export function StatusBar({ speed, street, distance, voiceEnabled }: StatusBarProps) {
   const toggleVoiceMutation = useMutation({
     mutationFn: async () => {
       return apiRequest("PATCH", "/api/settings/voice", { enabled: !voiceEnabled });
@@ -24,18 +23,8 @@ export function StatusBar({ speed, street, distance, voiceEnabled, onOpenSetting
 
   return (
     <div 
-      role="button"
-      tabIndex={0}
-      className="fixed top-0 left-0 right-0 z-[90] h-20 backdrop-blur-xl bg-background/80 border-b border-border/50 shadow-lg cursor-pointer hover-elevate active-elevate-2"
-      onClick={onOpenSettings}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onOpenSettings?.();
-        }
-      }}
-      data-testid="button-status-bar"
-      aria-label="Tap to open route settings"
+      className="fixed top-0 left-0 right-0 z-[90] h-20 backdrop-blur-xl bg-background/80 border-b border-border/50 shadow-lg"
+      data-testid="status-bar"
     >
       <div className="flex items-center justify-between h-full px-4 md:px-8">
         <div className="flex items-baseline gap-2">
@@ -51,7 +40,7 @@ export function StatusBar({ speed, street, distance, voiceEnabled, onOpenSetting
           </div>
         </div>
 
-        <div className="flex items-center gap-4" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-4">
           <div className="hidden md:flex items-baseline gap-2">
             <div className="text-2xl font-mono font-semibold tabular-nums" data-testid="text-distance">
               {(distance / 1000).toFixed(1)}
