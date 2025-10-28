@@ -61,9 +61,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = routeGenerationRequestSchema.parse(req.body);
       
-      // Get user settings for road preference
-      const settings = await storage.getSettings();
-      const roadPreference = settings.roadPreference || 'balanced';
+      // Use road preference from request, or fall back to user settings
+      const roadPreference = validatedData.roadPreference || 'balanced';
       
       let aiInterpretation = null;
       let questStory = null;

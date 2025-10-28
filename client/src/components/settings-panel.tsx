@@ -170,39 +170,6 @@ export function SettingsPanel() {
           </RadioGroup>
         </div>
 
-        {/* Road Preference */}
-        <div className="space-y-3">
-          <div>
-            <Label className="text-base font-medium">Road Preference</Label>
-            <p className="text-xs text-muted-foreground mt-1">
-              Choose between main roads or scenic backroads
-            </p>
-          </div>
-          <RadioGroup
-            value={settings.roadPreference || 'balanced'}
-            onValueChange={(value) =>
-              updateSettingsMutation.mutate({ roadPreference: value as any })
-            }
-          >
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex items-center space-x-3 p-4 rounded-lg border bg-card hover-elevate">
-                <RadioGroupItem value="balanced" id="balanced" data-testid="radio-balanced" />
-                <Label htmlFor="balanced" className="cursor-pointer flex-1">
-                  <div className="font-medium">Main Roads</div>
-                  <div className="text-xs text-muted-foreground">Fastest route using highways when efficient</div>
-                </Label>
-              </div>
-              <div className="flex items-center space-x-3 p-4 rounded-lg border bg-card hover-elevate">
-                <RadioGroupItem value="backroads" id="backroads" data-testid="radio-backroads" />
-                <Label htmlFor="backroads" className="cursor-pointer flex-1">
-                  <div className="font-medium">Scenic Backroads</div>
-                  <div className="text-xs text-muted-foreground">Avoid highways for a more relaxed drive</div>
-                </Label>
-              </div>
-            </div>
-          </RadioGroup>
-        </div>
-
         {/* Emergency Pull Over */}
         <div className="p-4 rounded-lg border border-destructive/30 bg-destructive/5">
           <div className="flex items-start gap-3 mb-3">

@@ -3,10 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Navigation, Repeat } from "lucide-react";
+import { Loader2, Navigation, Repeat, Zap, TreePine } from "lucide-react";
 import type { RouteGenerationRequest, Route } from "@shared/schema";
 import type { NowPlaying } from "@/types/music";
 
@@ -29,6 +30,7 @@ const durations = [
 export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCreated, manualAddressMode }: RouteConfigProps) {
   const [duration, setDuration] = useState(30);
   const [isLoop, setIsLoop] = useState(true);
+  const [roadPreference, setRoadPreference] = useState<'balanced' | 'backroads'>('balanced');
   const [description, setDescription] = useState('');
   const [startAddress, setStartAddress] = useState('');
   const [endAddress, setEndAddress] = useState('');
@@ -158,6 +160,7 @@ export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCrea
         routeType: isLoop ? 'loop' : 'out-and-back',
         duration,
         description: description || undefined,
+        roadPreference,
         musicContext: mode === 'bpm' && nowPlaying ? {
           trackName: nowPlaying.trackName,
           artist: nowPlaying.artist,
@@ -242,6 +245,37 @@ export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCrea
               </div>
             </Button>
           </div>
+        </div>
+
+        <div>
+          <Label className="text-base font-semibold mb-3 block">Road Type</Label>
+          <RadioGroup
+            value={roadPreference}
+            onValueChange={(value) => setRoadPreference(value as 'balanced' | 'backroads')}
+          >
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex items-center space-x-3 p-4 rounded-lg border bg-card hover-elevate">
+                <RadioGroupItem value="balanced" id="road-balanced" data-testid="radio-road-balanced" />
+                <Label htmlFor="road-balanced" className="cursor-pointer flex-1">
+                  <div className="flex items-center gap-2 font-medium mb-1">
+                    <Zap className="h-4 w-4" />
+                    Main Roads
+                  </div>
+                  <div className="text-xs text-muted-foreground">Fastest route</div>
+                </Label>
+              </div>
+              <div className="flex items-center space-x-3 p-4 rounded-lg border bg-card hover-elevate">
+                <RadioGroupItem value="backroads" id="road-backroads" data-testid="radio-road-backroads" />
+                <Label htmlFor="road-backroads" className="cursor-pointer flex-1">
+                  <div className="flex items-center gap-2 font-medium mb-1">
+                    <TreePine className="h-4 w-4" />
+                    Backroads
+                  </div>
+                  <div className="text-xs text-muted-foreground">Scenic route</div>
+                </Label>
+              </div>
+            </div>
+          </RadioGroup>
         </div>
 
         {manualAddressMode && (

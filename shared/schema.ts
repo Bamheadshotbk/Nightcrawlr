@@ -60,6 +60,7 @@ export const routeGenerationRequestSchema = z.object({
   routeType: z.enum(['loop', 'out-and-back']),
   duration: z.number().min(15).max(120), // 15-120 minutes
   description: z.string().max(300).optional(), // user's scenic/vibe description
+  roadPreference: z.enum(['balanced', 'backroads']).optional(), // road type preference (defaults to balanced)
   musicContext: z.object({
     trackName: z.string().optional(),
     artist: z.string().optional(),
