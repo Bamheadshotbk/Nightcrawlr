@@ -4,6 +4,27 @@
 
 Nightcrawlr is a React-based web application that creates immersive late-night driving experiences by generating AI-powered scenic routes with integrated music playback and storytelling features. The app combines real-time geolocation tracking, map visualization using Mapbox, and OpenAI-powered route generation to deliver three distinct driving modes: Classic (scenic route interpretation), BPM (music-tempo-matched routing), and Quest (narrative-driven exploration with local lore).
 
+## Recent Changes (October 28, 2025)
+
+**Mobile-First Navigation UI Redesign**
+- Complete redesign of navigation experience inspired by Google Maps and Waze
+- **TopInstructionBar**: Fixed position below status bar showing current turn instruction and distance
+  - Large, readable text optimized for driving (text-lg to text-2xl)
+  - Tappable to expand full-screen directions overlay
+  - Displays all navigation steps with current step highlighted
+  - Positioned at top-24 with z-index 80
+- **BottomInfoBar**: Fixed position at bottom showing stats and controls
+  - 3-column grid: Distance, Time remaining, ETA (formatted as clock time)
+  - Integrated music display (track name, artist, BPM)
+  - Quest mode story preview when applicable
+  - Large "End Route" button (h-12 on mobile, h-14 on desktop)
+  - Safe area padding for notched devices (pb-safe)
+- **Removed clickable status bar** - now only shows speed, street, and controls (not clickable)
+- **FAB button remains accessible** - plus button at bottom-right always available to open control sheet
+- **ControlSheet simplified** - no longer shows NavigationPanel; navigation UI lives outside sheet
+- All touch targets optimized for mobile (minimum h-12, large text)
+- Tested successfully on iPhone 13 Pro viewport (390x844)
+
 ## Recent Changes (October 27, 2025)
 
 **Road Preference Feature**
