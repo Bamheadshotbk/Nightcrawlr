@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { MapView } from "@/components/map-view";
 import { ControlSheet } from "@/components/control-sheet";
 import { StatusBar } from "@/components/status-bar";
@@ -196,17 +197,21 @@ export default function Home() {
         onRouteEnd={() => setActiveRoute(null)}
       />
 
-      {!sheetOpen && (location || manualAddressMode) && !activeRoute && (
+      {!sheetOpen && (location || manualAddressMode) && !activeRoute && createPortal(
         <button
           onClick={() => setSheetOpen(true)}
-          className="fixed bottom-6 right-6 z-[100] h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-2xl hover-elevate active-elevate-2 flex items-center justify-center transition-all ring-4 ring-primary/20"
+          className="fixed right-6 z-[9999] h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-2xl hover-elevate active-elevate-2 flex items-center justify-center transition-all ring-4 ring-primary/20"
+          style={{
+            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.5rem)'
+          }}
           data-testid="button-toggle-sheet"
           aria-label="Open control panel"
         >
           <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
           </svg>
-        </button>
+        </button>,
+        document.body
       )}
     </div>
   );
