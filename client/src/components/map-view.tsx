@@ -21,14 +21,10 @@ export function MapView({ location, onStreetChange, routeData }: MapViewProps) {
   const drawRoute = () => {
     const currentRouteData = routeDataRef.current;
     if (!mapRef.current || !currentRouteData) {
-      console.log('Route drawing skipped:', { hasMap: !!mapRef.current, hasRouteData: !!currentRouteData });
       return;
     }
-
-    console.log('Drawing route:', currentRouteData);
     
     try {
-      // Remove existing route layer if it exists
       if (mapRef.current.getLayer('route')) {
         mapRef.current.removeLayer('route');
       }
@@ -36,13 +32,10 @@ export function MapView({ location, onStreetChange, routeData }: MapViewProps) {
         mapRef.current.removeSource('route');
       }
 
-      // Validate route data structure
       if (!currentRouteData.features || !currentRouteData.features[0] || !currentRouteData.features[0].geometry) {
-        console.error('Invalid route data structure:', currentRouteData);
         return;
       }
 
-      // Add new route source and layer
       mapRef.current.addSource('route', {
         type: 'geojson',
         data: currentRouteData,
@@ -63,9 +56,6 @@ export function MapView({ location, onStreetChange, routeData }: MapViewProps) {
         },
       });
 
-      console.log('Route layer added successfully');
-
-      // Fit map bounds to show the entire route
       const coordinates = currentRouteData.features[0].geometry.coordinates;
       if (coordinates && coordinates.length > 0) {
         const mapboxgl = (window as any).mapboxgl;
@@ -73,14 +63,20 @@ export function MapView({ location, onStreetChange, routeData }: MapViewProps) {
           (bounds: any, coord: any) => bounds.extend(coord),
           new mapboxgl.LngLatBounds(coordinates[0], coordinates[0])
         );
+        
+        const isMobile = window.innerWidth < 768;
+        const topPadding = isMobile ? 140 : 180;
+        const bottomPadding = isMobile ? 280 : 320;
+        
         mapRef.current.fitBounds(bounds, {
-          padding: { top: 150, bottom: 50, left: 50, right: 50 },
-          duration: 1000,
+          padding: { top: topPadding, bottom: bottomPadding, left: 50, right: 50 },
+          duration: 1500,
+          easing: (t: number) => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t,
+          essential: true,
         });
-        console.log('Map bounds fitted to route');
       }
     } catch (error) {
-      console.error('Error drawing route on map:', error);
+      console.error('Error drawing route:', error);
     }
   };
 
@@ -105,20 +101,14 @@ export function MapView({ location, onStreetChange, routeData }: MapViewProps) {
           console.warn('Mapbox error (non-blocking):', e);
         });
 
-        // Set mapLoaded after initial load
         mapRef.current.on('load', () => {
           setMapLoaded(true);
-          console.log('Map loaded successfully');
-          // Draw route if it exists
           drawRoute();
         });
 
-        // Redraw route after style reloads
         mapRef.current.on('styledata', () => {
           if (mapRef.current && mapRef.current.isStyleLoaded()) {
-            console.log('Map style reloaded, redrawing route');
             setMapLoaded(true);
-            // Redraw route after style is fully loaded
             setTimeout(() => drawRoute(), 100);
           }
         });
@@ -150,19 +140,15 @@ export function MapView({ location, onStreetChange, routeData }: MapViewProps) {
       const mapboxgl = (window as any).mapboxgl;
       
       try {
-        console.log('Updating location marker:', location);
-        // Update or create location marker
         if (markerRef.current) {
           markerRef.current.setLngLat([location.lng, location.lat]);
-          console.log('Location marker updated');
         } else {
-          // Create custom marker element
           const el = document.createElement('div');
           el.className = 'location-marker';
           el.style.width = '24px';
           el.style.height = '24px';
           el.style.borderRadius = '50%';
-          el.style.backgroundColor = '#8b5cf6'; // Primary color
+          el.style.backgroundColor = '#8b5cf6';
           el.style.border = '3px solid white';
           el.style.boxShadow = '0 0 10px rgba(0,0,0,0.5)';
           el.style.zIndex = '1000';
@@ -170,15 +156,14 @@ export function MapView({ location, onStreetChange, routeData }: MapViewProps) {
           markerRef.current = new mapboxgl.Marker(el)
             .setLngLat([location.lng, location.lat])
             .addTo(mapRef.current);
-          console.log('Location marker created');
         }
 
-        // Only fly to location if there's no active route
-        // (route fitBounds will handle view when route is active)
         if (!routeData) {
-          mapRef.current.flyTo({
+          mapRef.current.easeTo({
             center: [location.lng, location.lat],
             zoom: 14,
+            duration: 1200,
+            easing: (t: number) => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t,
             essential: true,
           });
         }

@@ -30,7 +30,9 @@ export default function Home() {
     bpm?: number;
   } | null>({
     queryKey: ["/api/music/now-playing"],
-    refetchInterval: activeRoute ? 5000 : false,
+    enabled: settings?.musicService === 'spotify',
+    refetchInterval: settings?.musicService === 'spotify' ? 10000 : false,
+    staleTime: 8000,
   });
 
   const questActive = activeRoute?.mode === 'quest';
@@ -194,13 +196,10 @@ export default function Home() {
         onRouteEnd={() => setActiveRoute(null)}
       />
 
-      {!sheetOpen && (location || manualAddressMode) && (
+      {!sheetOpen && (location || manualAddressMode) && !activeRoute && (
         <button
-          onClick={() => {
-            console.log('FAB clicked, opening sheet');
-            setSheetOpen(true);
-          }}
-          className="fixed top-6 left-6 z-[100] h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-2xl hover-elevate active-elevate-2 flex items-center justify-center transition-all ring-4 ring-primary/20"
+          onClick={() => setSheetOpen(true)}
+          className="fixed bottom-6 right-6 z-[100] h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-2xl hover-elevate active-elevate-2 flex items-center justify-center transition-all ring-4 ring-primary/20"
           data-testid="button-toggle-sheet"
           aria-label="Open control panel"
         >

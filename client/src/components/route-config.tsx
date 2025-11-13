@@ -2,8 +2,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -249,33 +247,34 @@ export function RouteConfig({ mode, location, onQuestStart, onClose, onRouteCrea
 
         <div>
           <Label className="text-base font-semibold mb-3 block">Road Type</Label>
-          <RadioGroup
-            value={roadPreference}
-            onValueChange={(value) => setRoadPreference(value as 'balanced' | 'backroads')}
-          >
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex items-center space-x-3 p-4 rounded-lg border bg-card hover-elevate">
-                <RadioGroupItem value="balanced" id="road-balanced" data-testid="radio-road-balanced" />
-                <Label htmlFor="road-balanced" className="cursor-pointer flex-1">
-                  <div className="flex items-center gap-2 font-medium mb-1">
-                    <Zap className="h-4 w-4" />
-                    Main Roads
-                  </div>
-                  <div className="text-xs text-muted-foreground">Fastest route</div>
-                </Label>
+          <div className="grid grid-cols-2 gap-3" role="group" aria-label="Road type selection">
+            <Button
+              variant={roadPreference === 'balanced' ? "default" : "outline"}
+              className="h-auto p-4 flex-col items-start gap-2"
+              onClick={() => setRoadPreference('balanced')}
+              aria-pressed={roadPreference === 'balanced'}
+              data-testid="button-road-balanced"
+            >
+              <Zap className="h-5 w-5" />
+              <div className="text-left">
+                <div className="font-semibold">Main Roads</div>
+                <div className="text-xs font-normal opacity-80">Fastest route</div>
               </div>
-              <div className="flex items-center space-x-3 p-4 rounded-lg border bg-card hover-elevate">
-                <RadioGroupItem value="backroads" id="road-backroads" data-testid="radio-road-backroads" />
-                <Label htmlFor="road-backroads" className="cursor-pointer flex-1">
-                  <div className="flex items-center gap-2 font-medium mb-1">
-                    <TreePine className="h-4 w-4" />
-                    Backroads
-                  </div>
-                  <div className="text-xs text-muted-foreground">Scenic route</div>
-                </Label>
+            </Button>
+            <Button
+              variant={roadPreference === 'backroads' ? "default" : "outline"}
+              className="h-auto p-4 flex-col items-start gap-2"
+              onClick={() => setRoadPreference('backroads')}
+              aria-pressed={roadPreference === 'backroads'}
+              data-testid="button-road-backroads"
+            >
+              <TreePine className="h-5 w-5" />
+              <div className="text-left">
+                <div className="font-semibold">Backroads</div>
+                <div className="text-xs font-normal opacity-80">Scenic route</div>
               </div>
-            </div>
-          </RadioGroup>
+            </Button>
+          </div>
         </div>
 
         {manualAddressMode && (

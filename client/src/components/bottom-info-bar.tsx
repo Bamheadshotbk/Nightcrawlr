@@ -109,9 +109,10 @@ export function BottomInfoBar({ route, currentPosition, nowPlaying, onEndRoute }
   return (
     <div 
       className="fixed bottom-0 left-0 right-0 z-[80] bg-background/95 backdrop-blur-xl border-t-2 border-primary/30 shadow-2xl"
+      style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
       data-testid="bottom-info-bar"
     >
-      <div className="px-4 pt-4 pb-safe">
+      <div className="px-4 pt-4">
         {nowPlaying && (nowPlaying.trackName || nowPlaying.artist) && (
           <div className="mb-3 flex items-center gap-3 p-3 rounded-xl bg-primary/5 border border-primary/10">
             <Music className="h-5 w-5 text-primary shrink-0" />

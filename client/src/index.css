@@ -243,6 +243,15 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
+  
+  button, a, [role="button"] {
+    @apply transition-all duration-200;
+  }
+  
+  .sheet-content,
+  .overlay {
+    @apply transition-transform duration-300 ease-out;
+  }
 }
 
 /**

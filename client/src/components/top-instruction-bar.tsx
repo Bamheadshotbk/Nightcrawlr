@@ -80,7 +80,8 @@ export function TopInstructionBar({ route, currentPosition }: TopInstructionBarP
   return (
     <>
       <div 
-        className="fixed top-24 left-0 right-0 z-[80] mx-4 md:mx-8"
+        className="fixed left-0 right-0 z-[80] mx-4 md:mx-8"
+        style={{ top: 'max(6rem, env(safe-area-inset-top) + 6rem)' }}
         data-testid="top-instruction-bar"
       >
         <div

@@ -55,6 +55,9 @@ export async function getUncachableSpotifyClient() {
   return spotify;
 }
 
+let lastSpotifyError: { message: string; timestamp: number } | null = null;
+const ERROR_THROTTLE_MS = 60000;
+
 export async function getCurrentlyPlaying() {
   try {
     const spotify = await getUncachableSpotifyClient();
@@ -66,7 +69,6 @@ export async function getCurrentlyPlaying() {
 
     const track = playback.item as any;
     
-    // Get audio features for BPM and analysis
     let bpm = null;
     let analysis = null;
     
@@ -80,9 +82,11 @@ export async function getCurrentlyPlaying() {
         acousticness: audioFeatures.acousticness,
       };
     } catch (error) {
-      console.error('Failed to get audio features:', error);
+      
     }
 
+    lastSpotifyError = null;
+    
     return {
       trackName: track.name,
       artist: track.artists.map((a: any) => a.name).join(', '),
@@ -90,8 +94,15 @@ export async function getCurrentlyPlaying() {
       bpm,
       analysis,
     };
-  } catch (error) {
-    console.error('Spotify error:', error);
+  } catch (error: any) {
+    const now = Date.now();
+    const errorMessage = error?.message || 'Unknown error';
+    
+    if (!lastSpotifyError || lastSpotifyError.message !== errorMessage || (now - lastSpotifyError.timestamp) > ERROR_THROTTLE_MS) {
+      console.log('Spotify not connected or unavailable');
+      lastSpotifyError = { message: errorMessage, timestamp: now };
+    }
+    
     return null;
   }
 }
